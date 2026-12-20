@@ -1,0 +1,18 @@
+# Virtual environments & Python cache
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Runtime media, user uploads, jobs & API settings (never commit!)
+data/*
+!data/.gitkeep
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.log
