@@ -12,6 +12,27 @@ OpenSsemble turns long-form videos (YouTube, Twitch VODs, Kick, Vimeo, or local 
 
 ---
 
+## Table of Contents
+
+- [Preview](#preview)
+- [Key Features](#key-features)
+- [How It Works](#how-it-works)
+- [System Requirements](#system-requirements)
+- [Full Installation & Run Guide](#full-installation--run-guide)
+  - [Option A — macOS (Apple Silicon & Intel)](#option-a--macos-apple-silicon--intel)
+  - [Option B — Linux (Ubuntu / Debian, Fedora, Arch)](#option-b--linux-ubuntu--debian-fedora-arch)
+  - [Option C — Windows 10 / 11 (PowerShell or CMD)](#option-c--windows-10--11-powershell-or-cmd)
+  - [Option D — Manual Setup (`uv` or `pip`)](#option-d--manual-setup-uv-or-pip)
+- [Running, Configuration & Maintenance](#running-configuration--maintenance)
+- [Quick Usage Walkthrough](#quick-usage-walkthrough)
+- [Local REST API (v1)](#local-rest-api-v1)
+- [Troubleshooting FAQ](#troubleshooting-faq)
+- [Project Structure](#project-structure)
+- [Contributing](#contributing)
+- [License](#license)
+
+---
+
 ## Preview
 
 | 9:16 Vertical • Hormozi + Smart Face Track | 1:1 Square • Box Pill + Blur-Fit + CTA |
@@ -54,55 +75,209 @@ flowchart LR
 
 ---
 
-## Prerequisites
+## System Requirements
 
-- **Python** 3.11 – 3.13 (3.12 recommended)
-- **FFmpeg** (`ffmpeg` and `ffprobe` on `PATH`)
-- **Node.js** or **Deno** *(strongly recommended for `yt-dlp` YouTube JS challenge solving)*
-- **[uv](https://docs.astral.sh/uv/)** *(optional, recommended for fast setup)*
+| Component | Requirement / Notes |
+| :--- | :--- |
+| **Operating System** | macOS 12+ (Apple Silicon or Intel), Linux (Ubuntu/Debian, Fedora, Arch), or Windows 10/11 |
+| **Python** | `3.11 – 3.13` (`3.12` recommended) |
+| **FFmpeg** | Both `ffmpeg` and `ffprobe` installed and available on `PATH` *(no `libass`/`drawtext` required!)* |
+| **JS Runtime** | **Node.js 18+** or **Deno** *(strongly recommended so `yt-dlp` can solve YouTube JS challenges and avoid HTTP 403 errors)* |
+| **RAM** | 4 GB minimum (8 GB+ recommended for smooth `base` / `small` transcription) |
+| **Disk Space** | ~1.5 GB for Python dependencies + one-time `faster-whisper` model download (`tiny` ~75 MB, `base` ~145 MB, `small` ~465 MB), plus space for your rendered videos in `data/` |
 
-Install system dependencies:
-
-```bash
-# macOS (Homebrew)
-brew install ffmpeg node uv
-
-# Ubuntu / Debian
-sudo apt update && sudo apt install -y ffmpeg nodejs python3-venv
-
-# Windows (winget)
-winget install Gyan.FFmpeg OpenJS.NodeJS.LTS astral-sh.uv
-```
+> **Hardware Acceleration:** On Apple Silicon Macs, OpenSsemble automatically detects and uses `h264_videotoolbox` for fast GPU-accelerated encoding, falling back seamlessly to `libx264` everywhere else.
 
 ---
 
-## Quickstart
+## Full Installation & Run Guide
 
+### Option A — macOS (Apple Silicon & Intel)
+
+1. **Install Homebrew** *(skip if already installed)*:
+   ```bash
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   ```
+2. **Install system dependencies (`ffmpeg`, `node`, `uv`, `git`):**
+   ```bash
+   brew install ffmpeg node uv git
+   ```
+3. **Verify tools are available:**
+   ```bash
+   ffmpeg -version && node -v
+   ```
+4. **Clone the repository and launch OpenSsemble:**
+   ```bash
+   git clone https://github.com/juned77/OpenSsemble.git
+   cd OpenSsemble
+   ./run.sh
+   ```
+5. **Open the studio in your browser:** **http://127.0.0.1:8765**
+
+On first run, `./run.sh` automatically creates `.venv`, installs all Python dependencies (including `yt-dlp-ejs`), and starts the FastAPI server.
+
+---
+
+### Option B — Linux (Ubuntu / Debian, Fedora, Arch)
+
+1. **Install system packages** *(including `fonts-noto-color-emoji` so color caption emojis render cleanly)*:
+   ```bash
+   # Ubuntu / Debian
+   sudo apt update && sudo apt install -y git ffmpeg nodejs python3 python3-venv python3-pip fonts-noto-color-emoji
+
+   # Fedora
+   sudo dnf install -y git ffmpeg nodejs python3 fonts-noto-emoji-color
+
+   # Arch Linux
+   sudo pacman -S git ffmpeg nodejs python noto-fonts-emoji
+   ```
+2. *(Optional, recommended)* **Install `uv` for faster environment setup:**
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+3. **Clone the repository and launch OpenSsemble:**
+   ```bash
+   git clone https://github.com/juned77/OpenSsemble.git
+   cd OpenSsemble
+   chmod +x run.sh
+   ./run.sh
+   ```
+4. **Open the studio in your browser:** **http://127.0.0.1:8765**
+
+---
+
+### Option C — Windows 10 / 11 (PowerShell or CMD)
+
+1. **Install system dependencies using `winget`:**
+   ```powershell
+   winget install Git.Git Gyan.FFmpeg OpenJS.NodeJS.LTS Python.Python.3.12 astral-sh.uv
+   ```
+   > **Important:** Close and reopen PowerShell / CMD after installing so Windows refreshes your `PATH`.
+2. **Verify `ffmpeg` and `node`:**
+   ```powershell
+   ffmpeg -version
+   node -v
+   ```
+3. **Clone the repository and launch OpenSsemble:**
+   ```powershell
+   git clone https://github.com/juned77/OpenSsemble.git
+   cd OpenSsemble
+   .\run.bat
+   ```
+4. **Open the studio in your browser:** **http://127.0.0.1:8765**
+
+`run.bat` automatically sets up `.venv` (using `uv` if available, or `python -m venv` + `pip` otherwise) and launches the server.
+
+---
+
+### Option D — Manual Setup (`uv` or `pip`)
+
+If you prefer not to use `run.sh` or `run.bat`:
+
+#### Using `uv`
 ```bash
 git clone https://github.com/juned77/OpenSsemble.git
 cd OpenSsemble
-./run.sh
-```
-
-Open **http://127.0.0.1:8765** in your browser.
-
-On first run, `./run.sh` automatically sets up `.venv` (using `uv` if installed, or `python3 -m venv` + `pip` otherwise) and launches the FastAPI studio.
-
-### Manual Setup (Alternative)
-
-```bash
-# With uv
 uv sync
 uv run uvicorn backend.main:app --host 127.0.0.1 --port 8765
+```
 
-# Or with pip
+#### Using standard `pip`
+```bash
+git clone https://github.com/juned77/OpenSsemble.git
+cd OpenSsemble
 python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
+
+# Activate virtual environment:
+source .venv/bin/activate     # macOS / Linux
+# .venv\Scripts\activate      # Windows (CMD / PowerShell)
+
+pip install --upgrade pip
 pip install -r requirements.txt
 uvicorn backend.main:app --host 127.0.0.1 --port 8765
 ```
 
-> **Note:** On Apple Silicon Macs, OpenSsemble automatically uses the hardware-accelerated `h264_videotoolbox` encoder and falls back seamlessly to `libx264` on other platforms.
+---
+
+## Running, Configuration & Maintenance
+
+### 1. Verify Server Health
+Once running, verify every local module is active:
+```bash
+curl http://127.0.0.1:8765/api/health
+```
+Expected response:
+```json
+{
+  "status": "ok",
+  "version": "1.0.0",
+  "capabilities": {
+    "ffmpeg": true,
+    "videotoolbox": true,
+    "whisper": true,
+    "opencv": true,
+    "pillow": true,
+    "yt_dlp": true,
+    "translator": true
+  }
+}
+```
+*(Note: `"videotoolbox"` is `true` on Apple Silicon Macs and `false` on Linux/Windows/Intel where `libx264` is used automatically.)*
+
+### 2. Custom Host & Port (LAN Access or Port Conflicts)
+```bash
+# macOS / Linux
+PORT=9000 ./run.sh
+HOST=0.0.0.0 PORT=8765 ./run.sh   # Allow access from devices on your local network
+
+# Windows PowerShell
+$env:PORT="9000"; .\run.bat
+```
+
+### 3. Stopping the Server
+- Press **`Ctrl + C`** in the terminal running OpenSsemble.
+- If running in the background on macOS/Linux:
+  ```bash
+  lsof -ti :8765 | xargs kill
+  ```
+
+### 4. Optional BYO AI Title / Hook Refiner
+By default, OpenSsemble uses its **100% free Local Engine** (audio RMS energy + hook NLP + pacing + payoff scoring) — **no API key is needed**.
+
+If you optionally want an LLM to rewrite clip titles, hooks, descriptions, and hashtags, click **⚙ AI Settings** in the top bar and choose:
+- **Local Free Engine (Default)** — zero setup, offline
+- **Google Gemini** — paste your Gemini API key
+- **OpenAI (`gpt-4o-mini`)** — paste your OpenAI API key
+- **Local Ollama** — install [Ollama](https://ollama.com/), pull a model (`ollama pull llama3.2`), and keep the default `http://localhost:11434`
+
+### 5. Keeping `yt-dlp` Up to Date
+YouTube periodically updates its player scripts. If downloads ever stop working, update `yt-dlp`:
+```bash
+# With uv
+uv lock --upgrade-package yt-dlp && uv sync
+
+# With pip
+.venv/bin/pip install -U "yt-dlp[default]"
+# Windows: .venv\Scripts\pip install -U "yt-dlp[default]"
+```
+
+---
+
+## Quick Usage Walkthrough
+
+1. **Create Your First Clips:**
+   - **Instant Test:** Click **Try 1-Click Sample Talk Video** to generate a spoken 16:9 demo video and watch the full pipeline end-to-end.
+   - **From URL:** Paste a YouTube, Twitch VOD, Kick, Vimeo, or MP4 link → click **Fetch Info** (to inspect thumbnail, timeframe `start`/`end`, and dubbed audio tracks) → pick your **Video Mode**, **Clip Length**, **Language / Translation**, and **Caption Template** → click **Get Clips Now →**.
+   - **From Disk:** Drag & drop any local `.mp4`, `.mov`, or `.webm` video onto the upload zone.
+2. **Polish in the No-Timeline Clip Editor:**
+   - Click **Open in Clip Editor** on any generated clip card.
+   - **Click** any word chip to seek playback; **double-click** to fix spelling; click **`×`** to cut words/pauses out.
+   - Switch caption templates, colors, aspect ratio (`9:16` / `1:1` / `16:9`), framing (`Auto Smart Track`, `Center Fill`, `Fit + Blur BG`, `Game Split-Screen`, `Kinetic Underlay`), color filters, background music, CTA pill, End Screen, or attach **B-Roll cutaways**.
+   - Click **Save & Re-Render Clip** to rebuild the MP4, SRT, and VTT instantly.
+3. **Export or Automate:**
+   - Download **MP4**, **SRT**, or **VTT**, or click **Copy** for the title, description, and hashtags.
+   - Use **Quick Tools** for standalone video trimming, smart cropping, and caption/subtitle generation.
+   - Use **Automation & API** to monitor public YouTube channels via RSS for new uploads.
 
 ---
 
@@ -134,7 +309,22 @@ curl -X POST http://127.0.0.1:8765/api/v1/shorts/create \
 curl http://127.0.0.1:8765/api/v1/shorts/YOUR_REQUEST_ID
 ```
 
-Full interactive documentation is available at **http://127.0.0.1:8765/docs**.
+Full interactive Swagger documentation is available at **http://127.0.0.1:8765/docs**.
+
+---
+
+## Troubleshooting FAQ
+
+- **`HTTP Error 403: Forbidden` when downloading from YouTube:**
+  Make sure Node.js or Deno is installed and accessible (`node -v`), then update `yt-dlp[default]` (see [Keeping `yt-dlp` Up to Date](#5-keeping-yt-dlp-up-to-date)). OpenSsemble automatically detects Node (including NVM installations) and enables `yt-dlp-ejs`.
+- **`ffmpeg: command not found` or `ffprobe: command not found`:**
+  Install FFmpeg for your OS above and restart your terminal so `PATH` refreshes. Verify with `ffmpeg -version`.
+- **First job pauses at `26% Transcribing Audio`:**
+  This is normal on the very first run — `faster-whisper` downloads the selected model checkpoint once (`base` ≈ 145 MB) and caches it locally for all future runs. Use `tiny` for fastest downloads/transcription on older CPUs.
+- **`Address already in use` on port `8765`:**
+  Run OpenSsemble on another port: `PORT=8766 ./run.sh` (macOS/Linux) or `$env:PORT="8766"; .\run.bat` (Windows).
+- **Missing emojis on Linux:**
+  Install Noto Color Emoji (`sudo apt install -y fonts-noto-color-emoji`) and restart the server. If no emoji font is present, OpenSsemble safely falls back to clean vector accent pills (zero tofu `□` boxes).
 
 ---
 
@@ -160,7 +350,8 @@ OpenSsemble/
 ├── data/                # Local runtime storage (gitignored)
 ├── pyproject.toml
 ├── requirements.txt
-├── run.sh
+├── run.sh               # macOS / Linux launcher
+├── run.bat              # Windows launcher
 ├── CONTRIBUTING.md
 └── LICENSE
 ```
