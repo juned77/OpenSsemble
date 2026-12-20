@@ -9,7 +9,7 @@
 
 OpenSsemble turns long-form videos (YouTube, Twitch VODs, Kick, Vimeo, or local MP4/MOV/WebM files) into vertical **Shorts, Reels, and TikToks** completely on your own machine — packaged as native **macOS (`.dmg`)** and **Windows (`.exe` / `.msi`)** desktop apps built with **Rust**, **Tauri v2**, **Axum**, **whisper.cpp**, **FFmpeg**, and **yt-dlp**.
 
-**Website:** [OpenSsemble launch site](https://openssemble.vercel.app) · **Feature requests:** [💡 open a request](https://github.com/juned77/OpenSsemble/issues/new?labels=feature-request) · **Roadmap:** [live feature-request issues](https://github.com/juned77/OpenSsemble/issues?q=is%3Aissue+is%3Aopen+label%3Afeature-request)
+**Website source:** [`website/`](website/) · **Feature requests:** [💡 open a request](https://github.com/juned77/OpenSsemble/issues/new?labels=feature-request) · **Roadmap:** [live feature-request issues](https://github.com/juned77/OpenSsemble/issues?q=is%3Aissue+is%3Aopen+label%3Afeature-request)
 
 ---
 
