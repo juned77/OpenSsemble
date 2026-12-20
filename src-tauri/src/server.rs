@@ -31,6 +31,11 @@ use crate::transcribe::{extract_wav_16k, transcribe_media, translate_words};
 const INDEX_HTML: &str = include_str!("../../ui/index.html");
 const STYLES_CSS: &str = include_str!("../../ui/styles.css");
 const APP_JS: &str = include_str!("../../ui/app.js");
+const APP_ICON: &[u8] = include_bytes!("../../ui/assets/app-icon.png");
+const HERO_STUDIO: &[u8] = include_bytes!("../../ui/assets/hero-studio.jpg");
+const MODE_TALKING: &[u8] = include_bytes!("../../ui/assets/mode-talking.jpg");
+const MODE_SPORTS: &[u8] = include_bytes!("../../ui/assets/mode-sports.jpg");
+const MODE_GAME: &[u8] = include_bytes!("../../ui/assets/mode-game.jpg");
 
 pub fn build_router() -> Router {
     let media_dir = data_dir();
@@ -38,6 +43,12 @@ pub fn build_router() -> Router {
         .route("/", get(serve_index))
         .route("/static/styles.css", get(serve_css))
         .route("/static/app.js", get(serve_js))
+        .route("/static/assets/app-icon.png", get(serve_icon))
+        .route("/static/assets/hero-studio.jpg", get(serve_hero))
+        .route("/static/assets/mode-talking.jpg", get(serve_talking))
+        .route("/static/assets/mode-sports.jpg", get(serve_sports))
+        .route("/static/assets/mode-game.jpg", get(serve_game))
+        .route("/favicon.ico", get(serve_icon))
         .route("/api/health", get(api_health))
         .route("/api/probe-url", post(api_probe_url))
         .route("/api/upload", post(api_upload_source))
@@ -72,6 +83,25 @@ async fn serve_js() -> Response {
         APP_JS,
     )
         .into_response()
+}
+
+fn bytes_response(content_type: &'static str, bytes: &'static [u8]) -> Response {
+    ([(header::CONTENT_TYPE, content_type)], bytes).into_response()
+}
+async fn serve_icon() -> Response {
+    bytes_response("image/png", APP_ICON)
+}
+async fn serve_hero() -> Response {
+    bytes_response("image/jpeg", HERO_STUDIO)
+}
+async fn serve_talking() -> Response {
+    bytes_response("image/jpeg", MODE_TALKING)
+}
+async fn serve_sports() -> Response {
+    bytes_response("image/jpeg", MODE_SPORTS)
+}
+async fn serve_game() -> Response {
+    bytes_response("image/jpeg", MODE_GAME)
 }
 
 fn json_err(code: StatusCode, msg: impl Into<String>) -> (StatusCode, Json<Value>) {

@@ -2,12 +2,14 @@
 
 **100% Free, Native Rust AI Video Clipper & Animated Caption Studio — Zero Python, Zero Credits, Zero Watermarks.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-zinc.svg)](LICENSE)
-[![Rust + Tauri v2](https://img.shields.io/badge/Rust-Tauri%20v2-18181b.svg)](https://v2.tauri.app/)
-[![FFmpeg](https://img.shields.io/badge/FFmpeg-powered-18181b.svg)](https://ffmpeg.org/)
-[![whisper.cpp](https://img.shields.io/badge/whisper.cpp-local%20STT-18181b.svg)](https://github.com/ggml-org/whisper.cpp)
+[![License: MIT](https://img.shields.io/badge/License-MIT-8b5cf6.svg)](LICENSE)
+[![Rust + Tauri v2](https://img.shields.io/badge/Rust-Tauri%20v2-070913.svg)](https://v2.tauri.app/)
+[![FFmpeg](https://img.shields.io/badge/FFmpeg-powered-22d3ee.svg)](https://ffmpeg.org/)
+[![whisper.cpp](https://img.shields.io/badge/whisper.cpp-local%20STT-fbbf24.svg)](https://github.com/ggml-org/whisper.cpp)
 
 OpenSsemble turns long-form videos (YouTube, Twitch VODs, Kick, Vimeo, or local MP4/MOV/WebM files) into vertical **Shorts, Reels, and TikToks** completely on your own machine — packaged as native **macOS (`.dmg`)** and **Windows (`.exe` / `.msi`)** desktop apps built with **Rust**, **Tauri v2**, **Axum**, **whisper.cpp**, **FFmpeg**, and **yt-dlp**.
+
+**Website:** [OpenSsemble launch site](https://openssemble.vercel.app) · **Feature requests:** [💡 open a request](https://github.com/juned77/OpenSsemble/issues/new?labels=feature-request) · **Roadmap:** [live feature-request issues](https://github.com/juned77/OpenSsemble/issues?q=is%3Aissue+is%3Aopen+label%3Afeature-request)
 
 ---
 
@@ -21,7 +23,8 @@ OpenSsemble turns long-form videos (YouTube, Twitch VODs, Kick, Vimeo, or local 
 
 ## Features
 
-- **100% Native Rust Desktop App (Zero Python):** Tiny native binary with embedded `axum` API, byte-range `/media` streaming, and a **Monochrome Minimal Studio UI** inspired by Linear / Vercel.
+- **Vibrant Cinema Multimedia Creator Studio:** Panoramic artwork banner, image-backed Talking / Sports / Game mode cards, 7 mini-smartphone caption templates, glowing Viral Score badges, thumbnail-rich Projects sidebar, and a 5-stage live pipeline tracker.
+- **100% Native Rust Desktop App (Zero Python):** Tiny native binary with embedded `axum` API, byte-range `/media` streaming, and a zero-build studio UI.
 - **Desktop Window & Headless Server:** Launch directly as a native macOS/Windows desktop app, or run `--headless --port 8765` for CLI/automation/LAN use.
 - **Multi-Source Ingestion:** YouTube, Twitch VOD, Kick, Vimeo, or MP4 URLs (with `yt-dlp` timeframe slicing, audio track selection, automatic Node/Deno JS runtime discovery, and `yt-dlp-ejs` challenge solving), local video drag-and-drop, or 1-click **Run sample clip**.
 - **Local `whisper.cpp` Transcription & Translation:** Word-level timestamps across 99+ languages (auto-downloads `ggml-tiny.bin`, `ggml-base.bin`, or `ggml-small.bin` on first run), plus optional caption translation while preserving original audio.
@@ -29,7 +32,8 @@ OpenSsemble turns long-form videos (YouTube, Twitch VODs, Kick, Vimeo, or local 
 - **Pure-Rust Smart Tracking:** FFmpeg raw-RGB skin-tone + motion-energy speaker tracking (`Talking`), action centroid tracking (`Sports`), and 4-corner webcam detection (`Game`).
 - **7 Pure-Rust Animated Caption Templates:** `Hormozi`, `MrBeast`, `Karaoke`, `Box`, `Letterbox`, `Neon`, and `Minimal` rendered with `image` + `ab_glyph` (embedded OFL `Montserrat-ExtraBold.ttf` — zero `libass`/`drawtext` required), Hook banners, CTA pills, End Screens, and **SRT / VTT** export.
 - **Auto-Edits & Mastering:** Dead-air silence removal (`>0.55s`), dynamic punch-in zoom, `9:16` / `1:1` / `16:9` framing (`auto`, `fill`, `fit_blur`, `game_split`, `gameplay_underlay`), color filters, built-in music loops, EBU R128 loudness normalization, and timed **B-Roll cutaways**.
-- **No-Timeline Clip Editor, Quick Tools & Channel Automation:** Click words to seek, double-click to edit, `×` to cut words/pauses, re-render instantly; standalone **Trim**, **Crop**, and **Captions** tools; YouTube RSS watchlist + REST API (`/api/v1/shorts/create`).
+- **Cinema No-Timeline Clip Editor, Quick Tools & Channel Automation:** Click words to seek, double-click to edit, `×` to cut words/pauses, re-render instantly; standalone **Trim**, **Crop**, and **Captions** tools; YouTube RSS watchlist + REST API (`/api/v1/shorts/create`).
+- **Feature Requests:** In-app `💡 Feature Request` opens a pre-filled GitHub issue (`labels=feature-request`) with a copy fallback.
 
 ---
 
@@ -92,7 +96,9 @@ npx --yes @tauri-apps/cli@^2 build
 npx --yes @tauri-apps/cli@^2 build
 ```
 
-Tagged releases (`git tag v2.0.0 && git push --tags`) automatically trigger the GitHub Actions workflow template at [`scripts/github-release-workflow.yml`](scripts/github-release-workflow.yml) to build and publish both **macOS `.dmg`** and **Windows `.exe` / `.msi`** installers on GitHub Releases. To enable it in GitHub Actions, run `gh auth refresh -s workflow`, then copy it into place: `mkdir -p .github/workflows && cp scripts/github-release-workflow.yml .github/workflows/release.yml`.
+Tagged releases (`git tag v2.0.0 && git push --tags`) trigger [`.github/workflows/release.yml`](.github/workflows/release.yml) to build and publish **macOS `.dmg`** and **Windows `.exe` / `.msi`** installers. You can also run **Actions → Release Executables → Run workflow**.
+
+The product website lives in [`website/`](website/) and is a zero-dependency static bundle.
 
 ---
 

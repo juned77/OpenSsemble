@@ -17,3 +17,7 @@ Thumbs.db
 .env
 .env.*
 *.log
+
+# Vercel local project metadata
+.vercel/
+website/.vercel/
