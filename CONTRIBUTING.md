@@ -1,6 +1,6 @@
 # Contributing to OpenSsemble
 
-OpenSsemble v2 is a **100% native Rust + Tauri v2** desktop application with a zero-build monochrome minimalist UI — **zero Python required**.
+OpenSsemble v2 is a **100% native Rust + Tauri v2** desktop application with a zero-build Vibrant Cinema studio UI — **zero Python required**.
 
 ## Prerequisites
 - **Rust** stable toolchain (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`)
@@ -41,4 +41,6 @@ npx --yes @tauri-apps/cli@^2 build
 - `src-tauri/src/captions.rs` — Pure-Rust `image` + `ab_glyph` animated RGBA caption engine (embedded `Montserrat-ExtraBold.ttf`) + SRT/VTT export
 - `src-tauri/src/renderer.rs` — FFmpeg filtergraph builder (`auto_cut`, `auto_zoom`, framing, filters, B-Roll, audio mix, VideoToolbox/x264)
 - `src-tauri/src/automation.rs` — YouTube Channel RSS & `yt-dlp` watchlist
-- `ui/` — Zero-build Monochrome Minimal Studio UI (`index.html`, `styles.css`, `app.js`)
+- `ui/` — Zero-build Vibrant Cinema Studio UI (`index.html`, `styles.css`, `app.js`, `assets/`)
+- `website/` — Static launch site for Vercel
+- `.github/workflows/release.yml` — macOS + Windows executable builds

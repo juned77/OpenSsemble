@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenSsemble — Local AI Clip Studio</title>
+  <meta name="description" content="Free native Rust studio that turns long videos into Shorts, Reels, and TikToks on your machine. macOS and Windows downloads." />
+  <meta property="og:title" content="OpenSsemble — Local AI Clip Studio" />
+  <meta property="og:description" content="Vibrant cinema multimedia creator studio. 100% on-device. Zero watermarks." />
+  <meta property="og:image" content="/assets/og-card.png" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="/assets/og-card.png" />
+  <link rel="icon" href="/assets/app-icon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="orb violet"></span>
+    <span class="orb cyan"></span>
+    <span class="orb amber"></span>
+    <span class="orb pink"></span>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="#top">
+      <img src="/assets/app-icon.png" alt="" width="30" height="30" />
+      <strong>OpenSsemble</strong>
+    </a>
+    <nav>
+      <a href="#features">✨ Features</a>
+      <a href="#playground">🎬 Playground</a>
+      <a href="#compare">⚖️ Compare</a>
+      <a href="#feature-requests">💡 Roadmap</a>
+      <a href="#install">📦 Install</a>
+    </nav>
+    <div class="top-actions">
+      <a id="stars-pill" class="pill" href="https://github.com/juned77/OpenSsemble" target="_blank" rel="noopener">★ GitHub</a>
+      <button id="open-feature" class="pill glow" type="button">💡 Feature Request</button>
+      <a class="btn" href="#download">Download</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" id="download">
+      <div class="hero-copy">
+        <p class="eyebrow">✨ Vibrant Cinema Multimedia Creator Studio</p>
+        <h1>Clip long videos into viral shorts — entirely on your machine.</h1>
+        <p class="lead">OpenSsemble is a free native Rust + Tauri studio for Shorts, Reels, and TikToks. Local whisper.cpp, smart framing, 7 caption looks, and a no-timeline editor.</p>
+        <div class="trust">
+          <span>100% On-Device</span>
+          <span>Zero Telemetry</span>
+          <span>MIT</span>
+          <span>13 MB Rust Core</span>
+        </div>
+        <div class="cta-row">
+          <a id="primary-download" class="btn lg" href="https://github.com/juned77/OpenSsemble/releases/tag/v2.0.0">Download</a>
+          <a id="msi-link" class="btn ghost" href="https://github.com/juned77/OpenSsemble/releases/tag/v2.0.0">Windows .msi</a>
+        </div>
+        <div class="clone-box">
+          <code id="clone-cmd">git clone https://github.com/juned77/OpenSsemble.git</code>
+          <button id="copy-clone" type="button">Copy</button>
+        </div>
+      </div>
+      <div class="hero-art">
+        <img src="/assets/hero-studio.jpg" alt="OpenSsemble cinema studio with floating vertical clips" />
+        <video src="/assets/demo-loop.mp4" poster="/assets/hero-studio.jpg" autoplay muted loop playsinline></video>
+      </div>
+    </section>
+
+    <section class="section" id="workflow">
+      <h2>4-step visual workflow</h2>
+      <div class="steps">
+        <article><span>📥 01</span><h3>Ingest</h3><p>YouTube, Twitch, Kick, Vimeo, MP4 URLs, or a local file.</p></article>
+        <article><span>🎙️ 02</span><h3>Whisper + Score</h3><p>Word timestamps plus hook, energy, pacing, and payoff scoring.</p></article>
+        <article><span>🎯 03</span><h3>Smart Frame</h3><p>Talking, Sports, or Game tracking into 9:16, 1:1, or 16:9.</p></article>
+        <article><span>🎬 04</span><h3>Edit &amp; Export 1080p</h3><p>Caption templates, word cuts, B-roll, SRT/VTT, and MP4.</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="playground">
+      <h2>Caption &amp; no-timeline editor playground</h2>
+      <p class="muted">Try the 7 caption templates, aspect ratios, hook banner, keyword badges, accent colors, and clickable transcript cuts.</p>
+      <div class="play-grid">
+        <div class="stage-wrap">
+          <div id="play-stage" class="play-stage ratio-9-16">
+            <img src="/assets/mode-talking.jpg" alt="Caption preview" />
+            <div id="hook-banner" class="hook-banner">STOP SCROLLING FOR 3 SECONDS</div>
+            <div id="caption-live" class="caption-live hormozi">MAKE <b>CLIPS</b> THAT HIT</div>
+            <div id="keyword-badge" class="keyword-badge">🔥 VIRAL</div>
+          </div>
+        </div>
+        <div class="play-controls">
+          <div class="chip-row" id="tpl-row">
+            <button class="chip active" data-tpl="hormozi" type="button">Hormozi</button>
+            <button class="chip" data-tpl="mrbeast" type="button">MrBeast</button>
+            <button class="chip" data-tpl="karaoke" type="button">Karaoke</button>
+            <button class="chip" data-tpl="box" type="button">Box</button>
+            <button class="chip" data-tpl="letterbox" type="button">Letterbox</button>
+            <button class="chip" data-tpl="neon" type="button">Neon</button>
+            <button class="chip" data-tpl="minimal" type="button">Minimal</button>
+          </div>
+          <div class="chip-row" id="ratio-row">
+            <button class="chip active" data-ratio="9-16" type="button">9:16</button>
+            <button class="chip" data-ratio="1-1" type="button">1:1</button>
+            <button class="chip" data-ratio="16-9" type="button">16:9</button>
+          </div>
+          <label class="toggle"><input id="toggle-hook" type="checkbox" checked /> Hook banner</label>
+          <label class="toggle"><input id="toggle-badge" type="checkbox" checked /> Keyword badges</label>
+          <div class="swatches" id="swatches">
+            <button class="swatch active" data-color="#FFE600" style="background:#FFE600" aria-label="Amber" type="button"></button>
+            <button class="swatch" data-color="#22D3EE" style="background:#22D3EE" aria-label="Cyan" type="button"></button>
+            <button class="swatch" data-color="#F472B6" style="background:#F472B6" aria-label="Pink" type="button"></button>
+            <button class="swatch" data-color="#A78BFA" style="background:#A78BFA" aria-label="Violet" type="button"></button>
+            <button class="swatch" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="White" type="button"></button>
+          </div>
+          <div>
+            <p class="muted">Transcript · click × to cut a word</p>
+            <div id="word-chips" class="word-chips"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <h2>Modes &amp; studio architecture</h2>
+      <div class="bento">
+        <article class="photo"><img src="/assets/mode-talking.jpg" alt="Talking mode" /><div><h3>🎙️ Talking</h3><p>Speaker tracking for podcasts, interviews, and talking heads.</p></div></article>
+        <article class="photo"><img src="/assets/mode-sports.jpg" alt="Sports mode" /><div><h3>🏆 Sports</h3><p>Action-centroid tracking that follows the play, not just a face.</p></div></article>
+        <article class="photo"><img src="/assets/mode-game.jpg" alt="Game mode" /><div><h3>🎮 Game</h3><p>Facecam split, gameplay underlay, and corner detection.</p></div></article>
+        <article><h3>🦀 Native Rust core</h3><p>Axum API, FFmpeg renderer, whisper.cpp, and yt-dlp sidecars. No Python runtime.</p></article>
+        <article><h3>💬 7 caption engines</h3><p>Hormozi, MrBeast, Karaoke, Box, Letterbox, Neon, and Minimal — burned in with embedded Montserrat.</p></article>
+        <article><h3>✂️ No-timeline editor</h3><p>Click words to seek, double-click to rewrite, × to cut, then re-render instantly.</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="compare">
+      <h2>Cloud clippers vs OpenSsemble</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th></th><th>Cloud clippers</th><th>OpenSsemble</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Price</td><td>Credits / monthly seats</td><td>Free, MIT</td></tr>
+            <tr><td>Where video goes</td><td>Uploaded to vendor cloud</td><td>Stays on your machine</td></tr>
+            <tr><td>Watermarks</td><td>Often on free tiers</td><td>None</td></tr>
+            <tr><td>Captions</td><td>Vendor templates</td><td>7 local animated looks</td></tr>
+            <tr><td>Automation</td><td>Paid API add-ons</td><td>Local REST API + RSS watchlist</td></tr>
+            <tr><td>Install</td><td>Browser account</td><td>macOS .dmg · Windows .exe / .msi</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <h2>Install &amp; API docs</h2>
+      <div class="tabs" id="doc-tabs">
+        <button class="chip active" data-tab="mac" type="button">macOS</button>
+        <button class="chip" data-tab="win" type="button">Windows</button>
+        <button class="chip" data-tab="linux" type="button">Linux</button>
+        <button class="chip" data-tab="api" type="button">REST API</button>
+      </div>
+      <div class="doc-pane active" data-pane="mac">
+        <pre>Download OpenSsemble_2.0.0_aarch64.dmg from GitHub Releases.
+Unsigned build: right-click the app → Open.
+
+From source:
+brew install ffmpeg whisper-cpp node
+git clone https://github.com/juned77/OpenSsemble.git
+cd OpenSsemble &amp;&amp; ./run.sh</pre>
+      </div>
+      <div class="doc-pane" data-pane="win">
+        <pre>Download OpenSsemble_2.0.0_x64-setup.exe or the .msi.
+If SmartScreen appears: More info → Run anyway.
+
+From source (PowerShell):
+winget install Git.Git Gyan.FFmpeg OpenJS.NodeJS.LTS Rustlang.Rustup
+git clone https://github.com/juned77/OpenSsemble.git
+cd OpenSsemble
+.\run.bat</pre>
+      </div>
+      <div class="doc-pane" data-pane="linux">
+        <pre>sudo apt install -y build-essential pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev ffmpeg nodejs
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+git clone https://github.com/juned77/OpenSsemble.git
+cd OpenSsemble &amp;&amp; ./run.sh --headless</pre>
+      </div>
+      <div class="doc-pane" data-pane="api">
+        <pre>curl -X POST http://127.0.0.1:8765/api/v1/shorts/create \
+  -H "Content-Type: application/json" \
+  -d '{"source_type":"url","url":"https://www.youtube.com/watch?v=VIDEO_ID","video_mode":"talking","max_clips":5}'
+
+curl http://127.0.0.1:8765/api/v1/shorts/YOUR_REQUEST_ID
+curl http://127.0.0.1:8765/api/health</pre>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <h2>Launch FAQ</h2>
+      <details open><summary>Does OpenSsemble upload my videos?</summary><p>No. Transcription, scoring, framing, and export run locally with whisper.cpp and FFmpeg.</p></details>
+      <details><summary>Do I need Python?</summary><p>No. v2 is a native Rust + Tauri app with bundled sidecars in the release installers.</p></details>
+      <details><summary>Why is the macOS build unsigned?</summary><p>This is an open-source MIT build. On first launch, right-click → Open to pass Gatekeeper.</p></details>
+      <details><summary>How do feature requests work?</summary><p>The in-app and website forms open a pre-filled GitHub issue labeled feature-request. Open issues show up on the live roadmap.</p></details>
+    </section>
+
+    <section class="section" id="feature-requests">
+      <div class="roadmap-head">
+        <div>
+          <h2>💡 Feature requests &amp; live roadmap</h2>
+          <p class="muted">Open GitHub issues labeled <code>feature-request</code> render here automatically.</p>
+        </div>
+        <button id="open-feature-2" class="btn" type="button">Submit a request</button>
+      </div>
+      <div id="roadmap-grid" class="roadmap-grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>OpenSsemble · MIT · <a href="https://github.com/juned77/OpenSsemble">GitHub</a> · <a href="https://github.com/juned77/OpenSsemble/releases">Releases</a></p>
+  </footer>
+
+  <div id="feature-modal" class="modal hidden">
+    <div class="dialog">
+      <div class="dialog-head">
+        <h3>💡 Feature Request</h3>
+        <button id="close-feature" type="button">×</button>
+      </div>
+      <p class="muted">Opens a pre-filled GitHub issue. Copy the request if GitHub is unavailable.</p>
+      <label>Title <input id="fr-title" type="text" placeholder="Auto-publish to YouTube Shorts drafts" /></label>
+      <label>What should OpenSsemble do? <textarea id="fr-body" rows="5" placeholder="Describe the workflow and why it matters."></textarea></label>
+      <div class="dialog-actions">
+        <button id="fr-github" class="btn" type="button">Open GitHub Issue</button>
+        <button id="fr-copy" class="btn ghost" type="button">Copy Request</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

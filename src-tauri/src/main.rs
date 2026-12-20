@@ -106,7 +106,7 @@ fn main() {
                 .title("OpenSsemble")
                 .inner_size(1340.0, 860.0)
                 .min_inner_size(980.0, 680.0)
-                .background_color(tauri::window::Color(9, 9, 11, 255))
+                .background_color(tauri::window::Color(7, 9, 19, 255))
                 .build()?;
             let _ = win.set_focus();
             Ok(())

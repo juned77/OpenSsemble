@@ -1,0 +1,35 @@
+name: Feature request
+description: Suggest a workflow, caption look, export target, or studio improvement.
+title: "[Feature]: "
+labels: ["feature-request"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping shape OpenSsemble. Requests here also appear on the public roadmap.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What creator workflow is blocked today?
+      placeholder: I want to…
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      placeholder: OpenSsemble should…
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface
+      options:
+        - Desktop studio
+        - Captions / editor
+        - Export / platforms
+        - Automation / API
+        - Website / docs
+        - Other
+    validations:
+      required: true

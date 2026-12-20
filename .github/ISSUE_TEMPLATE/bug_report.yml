@@ -1,0 +1,38 @@
+name: Bug report
+description: Report a crash, failed clip, or incorrect export.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Paste URL…
+        2. Choose Talking + Hormozi
+        3. Generate clips
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS Apple Silicon
+        - macOS Intel
+        - Windows 11
+        - Windows 10
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: OpenSsemble version
+      placeholder: 2.0.0

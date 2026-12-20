@@ -1,3 +1,5 @@
+# Canonical copy: .github/workflows/release.yml
+# GitHub Actions only runs workflows from .github/workflows/.
 name: Release Executables
 
 on:
@@ -5,6 +7,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish"
+        required: false
+        default: "v2.0.0"
 
 permissions:
   contents: write
@@ -61,9 +68,24 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tauriScript: tauri
-          tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.0.0' }}
-          releaseName: "OpenSsemble ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.0.0' }}"
-          releaseBody: "Native Rust + Tauri v2 desktop executables for macOS (.dmg) and Windows (.exe / .msi). Zero Python required."
+          tagName: ${{ github.event.inputs.tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || 'v2.0.0' }}
+          releaseName: "OpenSsemble ${{ github.event.inputs.tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || 'v2.0.0' }} — Vibrant Cinema Studio"
+          releaseBody: |
+            ## OpenSsemble v2.0 — Vibrant Cinema Multimedia Creator Studio
+
+            Native **Rust + Tauri v2** desktop apps for **macOS (`.dmg`)** and **Windows x64 (`.exe` / `.msi`)**. Zero Python, zero credits, zero watermarks.
+
+            ### What's new
+            - Vibrant Cinema studio UI with panoramic artwork, Talking / Sports / Game mode cards, and 7 caption templates
+            - 5-stage live pipeline tracker, glowing Viral Score badges, thumbnail-rich Projects sidebar
+            - Cinema no-timeline editor and in-app **Feature Request** flow (GitHub Issues)
+            - Windows sidecar staging now pulls BtbN FFmpeg + the newest whisper.cpp `b*` `whisper-bin-x64.zip`
+
+            ### Install
+            - **macOS:** download the `.dmg`. Unsigned build: right-click → **Open** on first launch.
+            - **Windows:** download `OpenSsemble_2.0.0_x64-setup.exe` or the `.msi`. If SmartScreen appears: **More info → Run anyway**.
+
+            Bundled sidecars: `ffmpeg`, `ffprobe`, `whisper-cli`, `yt-dlp` (and `deno` on Windows). Whisper models download on first transcription.
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}

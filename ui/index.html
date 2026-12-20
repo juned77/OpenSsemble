@@ -3,25 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OpenSsemble</title>
+  <title>OpenSsemble Studio</title>
+  <link rel="icon" href="/static/assets/app-icon.png" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
+  <div class="ambient" aria-hidden="true">
+    <span class="orb orb-violet"></span>
+    <span class="orb orb-cyan"></span>
+    <span class="orb orb-amber"></span>
+    <span class="orb orb-pink"></span>
+  </div>
+
   <header class="topbar">
     <div class="brand">
-      <div class="logo-mark" aria-hidden="true">
-        <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
-          <polygon points="4 2.5 13.5 8 4 13.5 4 2.5"></polygon>
-        </svg>
-      </div>
+      <img class="logo-mark" src="/static/assets/app-icon.png" alt="" width="28" height="28" />
       <span class="brand-name">OpenSsemble</span>
-      <span class="tag-mono">RUST</span>
+      <span class="tag-mono">CINEMA</span>
     </div>
 
     <nav class="nav-tabs" aria-label="Primary">
-      <button class="nav-tab active" data-view="studio">Studio</button>
-      <button class="nav-tab" data-view="tools">Tools</button>
-      <button class="nav-tab" data-view="channels">Automation</button>
+      <button class="nav-tab active" data-view="studio">🎬 Studio</button>
+      <button class="nav-tab" data-view="tools">🧰 Tools</button>
+      <button class="nav-tab" data-view="channels">📡 Automation</button>
     </nav>
 
     <div class="topbar-right">
@@ -29,6 +33,9 @@
         <span class="dot"></span>
         <span class="label mono">Checking</span>
       </div>
+      <button id="btn-feature-request" class="btn-icon-text glow-btn" title="Request a feature">
+        <span>💡 Feature Request</span>
+      </button>
       <button id="btn-open-settings" class="btn-icon-text" title="Optional AI Settings">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"></circle>
@@ -40,14 +47,22 @@
   </header>
 
   <main class="shell">
-    <!-- ═══════════════ STUDIO ═══════════════ -->
     <section id="view-studio" class="view active">
-      <div class="ingest-section">
-        <div class="ingest-head">
-          <h1>Long video to short clips.</h1>
-          <p class="muted">Local whisper.cpp transcription, FFmpeg rendering, smart tracking, and zero watermarks.</p>
+      <section class="hero-banner" style="--hero: url('/static/assets/hero-studio.jpg')">
+        <div class="hero-copy">
+          <p class="eyebrow">✨ Vibrant Cinema Multimedia Creator Studio</p>
+          <h1>Turn long videos into viral shorts — locally.</h1>
+          <p class="hero-sub">On-device whisper.cpp, smart framing, 7 caption looks, and a no-timeline editor. Zero watermarks. Zero credits.</p>
+          <div class="trust-strip">
+            <span>🛡️ 100% On-Device</span>
+            <span>🚫 Zero Telemetry</span>
+            <span>📜 MIT</span>
+            <span>🦀 13 MB Rust Core</span>
+          </div>
         </div>
+      </section>
 
+      <div class="ingest-section">
         <div class="input-bar">
           <div class="url-field">
             <svg class="field-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -60,7 +75,6 @@
           <button id="btn-generate-url" class="btn-primary">Generate Clips</button>
         </div>
 
-        <!-- Metadata preview -->
         <div id="url-preview" class="url-preview hidden">
           <img id="url-thumb" src="" alt="" />
           <div class="url-meta">
@@ -97,30 +111,51 @@
           <div class="alt-spacer"></div>
 
           <button id="btn-toggle-params" class="ghost-action" type="button">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="4" y1="6" x2="20" y2="6"></line>
-              <line x1="4" y1="12" x2="20" y2="12"></line>
-              <line x1="4" y1="18" x2="20" y2="18"></line>
-              <circle cx="9" cy="6" r="2" fill="#09090b"></circle>
-              <circle cx="15" cy="12" r="2" fill="#09090b"></circle>
-              <circle cx="11" cy="18" r="2" fill="#09090b"></circle>
-            </svg>
-            <span>Parameters</span>
+            <span>⚙️ Parameters</span>
           </button>
         </div>
 
-        <!-- Compact Parameters Drawer -->
+        <div class="mode-grid" id="video-mode-cards">
+          <button class="mode-card active" data-mode="talking" type="button">
+            <img src="/static/assets/mode-talking.jpg" alt="" />
+            <span class="mode-meta"><strong>🎙️ Talking</strong><em>Podcasts, interviews, talking heads</em></span>
+          </button>
+          <button class="mode-card" data-mode="sports" type="button">
+            <img src="/static/assets/mode-sports.jpg" alt="" />
+            <span class="mode-meta"><strong>🏆 Sports</strong><em>Action centroid & highlight tracking</em></span>
+          </button>
+          <button class="mode-card" data-mode="game" type="button">
+            <img src="/static/assets/mode-game.jpg" alt="" />
+            <span class="mode-meta"><strong>🎮 Game</strong><em>Facecam split + gameplay underlay</em></span>
+          </button>
+        </div>
+        <div class="segmented hidden" id="video-mode-group">
+          <button class="seg active" data-mode="talking">Talking</button>
+          <button class="seg" data-mode="sports">Sports</button>
+          <button class="seg" data-mode="game">Game</button>
+        </div>
+
+        <div class="tpl-gallery" id="template-cards">
+          <button class="phone-card active" data-tpl="hormozi" type="button"><span class="phone hormozi"><b>STOP</b> SCROLLING <i>FOR</i></span><em>Hormozi</em></button>
+          <button class="phone-card" data-tpl="mrbeast" type="button"><span class="phone mrbeast">LAST TO <b>LEAVE</b></span><em>MrBeast</em></button>
+          <button class="phone-card" data-tpl="karaoke" type="button"><span class="phone karaoke">sing <b>along</b> now</span><em>Karaoke</em></button>
+          <button class="phone-card" data-tpl="box" type="button"><span class="phone box">boxed caption</span><em>Box</em></button>
+          <button class="phone-card" data-tpl="letterbox" type="button"><span class="phone letterbox">CINEMA LINE</span><em>Letterbox</em></button>
+          <button class="phone-card" data-tpl="neon" type="button"><span class="phone neon">NEON GLOW</span><em>Neon</em></button>
+          <button class="phone-card" data-tpl="minimal" type="button"><span class="phone minimal">clean type</span><em>Minimal</em></button>
+        </div>
+        <div class="tpl-row hidden" id="template-group">
+          <button class="tpl-pill active" data-tpl="hormozi">Hormozi</button>
+          <button class="tpl-pill" data-tpl="mrbeast">MrBeast</button>
+          <button class="tpl-pill" data-tpl="karaoke">Karaoke</button>
+          <button class="tpl-pill" data-tpl="box">Box</button>
+          <button class="tpl-pill" data-tpl="letterbox">Letterbox</button>
+          <button class="tpl-pill" data-tpl="neon">Neon</button>
+          <button class="tpl-pill" data-tpl="minimal">Minimal</button>
+        </div>
+
         <div id="params-bar" class="params-panel">
           <div class="params-row">
-            <div class="param-group">
-              <span class="param-label">Mode</span>
-              <div class="segmented" id="video-mode-group">
-                <button class="seg active" data-mode="talking">Talking</button>
-                <button class="seg" data-mode="sports">Sports</button>
-                <button class="seg" data-mode="game">Game</button>
-              </div>
-            </div>
-
             <div class="param-group">
               <span class="param-label">Length</span>
               <div class="segmented" id="length-group">
@@ -189,18 +224,7 @@
             </div>
           </div>
 
-          <div class="tpl-row" id="template-group">
-            <span class="param-label">Caption Style</span>
-            <button class="tpl-pill active" data-tpl="hormozi">Hormozi</button>
-            <button class="tpl-pill" data-tpl="mrbeast">MrBeast</button>
-            <button class="tpl-pill" data-tpl="karaoke">Karaoke</button>
-            <button class="tpl-pill" data-tpl="box">Box</button>
-            <button class="tpl-pill" data-tpl="letterbox">Letterbox</button>
-            <button class="tpl-pill" data-tpl="neon">Neon</button>
-            <button class="tpl-pill" data-tpl="minimal">Minimal</button>
-          </div>
-
-          <details class="more-opts">
+          <details class="more-opts" open>
             <summary>More options</summary>
             <div class="more-opts-grid">
               <label class="check-pill"><input id="opt-autocut" type="checkbox" checked /> Auto-cut silence</label>
@@ -243,7 +267,6 @@
         </div>
       </div>
 
-      <!-- Progress -->
       <div id="active-job-card" class="progress-bar-card hidden">
         <div class="progress-top">
           <div class="progress-meta">
@@ -252,15 +275,21 @@
           </div>
           <span id="job-pct" class="mono progress-pct">0%</span>
         </div>
+        <ol id="pipeline-tracker" class="pipeline-tracker">
+          <li data-stage="ingest"><span>📥</span> Ingest</li>
+          <li data-stage="whisper"><span>🎙️</span> Whisper</li>
+          <li data-stage="score"><span>🔥</span> Score</li>
+          <li data-stage="frame"><span>🎯</span> Frame</li>
+          <li data-stage="export"><span>🎬</span> Export</li>
+        </ol>
         <div class="progress-track"><div id="job-bar" class="progress-fill"></div></div>
         <p id="job-msg" class="muted mono progress-sub">Initializing</p>
       </div>
 
-      <!-- Workspace Split -->
       <div class="workspace">
         <aside class="rail">
           <div class="rail-head">
-            <span class="param-label">Projects</span>
+            <span class="param-label">📁 Projects</span>
             <button id="btn-refresh-jobs" class="icon-btn" title="Refresh">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="23 4 23 10 17 10"></polyline>
@@ -283,15 +312,14 @@
       </div>
     </section>
 
-    <!-- ═══════════════ TOOLS ═══════════════ -->
     <section id="view-tools" class="view">
       <div class="view-head">
-        <h2>Quick Tools</h2>
+        <h2>🧰 Quick Tools</h2>
         <p class="muted">Single-purpose local FFmpeg utilities.</p>
       </div>
       <div class="tools-grid">
         <div class="surface-card">
-          <h3>Trim</h3>
+          <h3>✂️ Trim</h3>
           <p class="muted">Cut an exact timeframe with clean H.264/AAC export.</p>
           <form id="form-trim" class="stack-form">
             <input type="file" name="file" accept="video/*" required />
@@ -305,7 +333,7 @@
         </div>
 
         <div class="surface-card">
-          <h3>Crop</h3>
+          <h3>🖼️ Crop</h3>
           <p class="muted">Reframe to 9:16, 1:1, or 16:9 with smart tracking or blur-fit.</p>
           <form id="form-crop" class="stack-form">
             <input type="file" name="file" accept="video/*" required />
@@ -331,7 +359,7 @@
         </div>
 
         <div class="surface-card">
-          <h3>Captions</h3>
+          <h3>💬 Captions</h3>
           <p class="muted">Transcribe, optionally translate, burn captions, and export SRT/VTT.</p>
           <form id="form-caption" class="stack-form">
             <input type="file" name="file" accept="video/*" required />
@@ -375,11 +403,10 @@
       </div>
     </section>
 
-    <!-- ═══════════════ AUTOMATION & API ═══════════════ -->
     <section id="view-channels" class="view">
       <div class="two-col">
         <div class="surface-card">
-          <h3>Channel Watchlist</h3>
+          <h3>📡 Channel Watchlist</h3>
           <p class="muted">Track public YouTube channels via RSS and clip new uploads in one click.</p>
           <form id="form-add-channel" class="stack-form">
             <input id="ch-url" type="url" placeholder="https://www.youtube.com/@channelname" required />
@@ -407,7 +434,7 @@
         </div>
 
         <div class="surface-card">
-          <h3>Local REST API</h3>
+          <h3>🔌 Local REST API</h3>
           <p class="muted">Automate OpenSsemble from scripts, n8n, Zapier, or Make with zero fees.</p>
           <div class="code-panel">
             <div class="code-head mono">POST /api/v1/shorts/create</div>
@@ -436,12 +463,11 @@
     </section>
   </main>
 
-  <!-- ═══════════════ CLIP EDITOR MODAL ═══════════════ -->
   <div id="editor-modal" class="modal hidden">
     <div class="editor-shell">
       <div class="editor-bar">
         <div class="editor-title-wrap">
-          <span class="tag-mono">EDITOR</span>
+          <span class="tag-mono">CINEMA EDITOR</span>
           <strong id="ed-clip-title">Edit clip</strong>
         </div>
         <div class="editor-actions">
@@ -467,7 +493,7 @@
 
         <div class="ed-pane ed-transcript">
           <div class="pane-head">
-            <span class="param-label">Transcript</span>
+            <span class="param-label">Transcript · no timeline</span>
             <span class="muted small">Click to seek · Double-click to edit · × to cut</span>
           </div>
           <div id="ed-words-grid" class="words-grid"></div>
@@ -585,7 +611,6 @@
     </div>
   </div>
 
-  <!-- ═══════════════ SETTINGS MODAL ═══════════════ -->
   <div id="settings-modal" class="modal hidden">
     <div class="dialog-card">
       <div class="rail-head">
@@ -607,6 +632,26 @@
         <label class="field-mini">Ollama URL <input id="set-ollama-url" type="text" value="http://localhost:11434" /></label>
         <label class="field-mini">Ollama model <input id="set-ollama-model" type="text" value="llama3.2" /></label>
         <button id="btn-save-settings" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="feature-modal" class="modal hidden">
+    <div class="dialog-card feature-card">
+      <div class="rail-head">
+        <h3>💡 Feature Request</h3>
+        <button id="btn-close-feature" class="icon-btn">×</button>
+      </div>
+      <p class="muted">Opens a pre-filled GitHub issue. No account database — copy the request if GitHub is blocked.</p>
+      <div class="stack-form mt-sm">
+        <label class="field-mini">Title <input id="fr-title" type="text" placeholder="e.g. Auto-post to TikTok drafts" /></label>
+        <label class="field-mini">What should OpenSsemble do?
+          <textarea id="fr-body" rows="5" placeholder="Describe the workflow, platform, and why it matters."></textarea>
+        </label>
+        <div class="feature-actions">
+          <button id="btn-fr-github" class="btn-primary" type="button">Open GitHub Issue</button>
+          <button id="btn-fr-copy" class="btn-secondary" type="button">Copy Request</button>
+        </div>
       </div>
     </div>
   </div>

@@ -75,17 +75,19 @@
     $("#params-bar").classList.toggle("hidden");
   });
 
-  $$("#video-mode-group .seg").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      $$("#video-mode-group .seg").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.videoMode = btn.dataset.mode;
-      if (state.videoMode === "game") {
-        $("#opt-crop-mode").value = "game_split";
-      } else if ($("#opt-crop-mode").value === "game_split") {
-        $("#opt-crop-mode").value = "auto";
-      }
-    });
+  function setVideoMode(mode) {
+    state.videoMode = mode;
+    $$("#video-mode-group .seg").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+    $$("#video-mode-cards .mode-card").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+    if (state.videoMode === "game") {
+      $("#opt-crop-mode").value = "game_split";
+    } else if ($("#opt-crop-mode").value === "game_split") {
+      $("#opt-crop-mode").value = "auto";
+    }
+  }
+
+  $$("#video-mode-group .seg, #video-mode-cards .mode-card").forEach((btn) => {
+    btn.addEventListener("click", () => setVideoMode(btn.dataset.mode));
   });
 
   $$("#length-group .seg").forEach((btn) => {
@@ -96,12 +98,14 @@
     });
   });
 
-  $$("#template-group .tpl-pill").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      $$("#template-group .tpl-pill").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.template = btn.dataset.tpl;
-    });
+  function setTemplate(tpl) {
+    state.template = tpl;
+    $$("#template-group .tpl-pill").forEach((b) => b.classList.toggle("active", b.dataset.tpl === tpl));
+    $$("#template-cards .phone-card").forEach((b) => b.classList.toggle("active", b.dataset.tpl === tpl));
+  }
+
+  $$("#template-group .tpl-pill, #template-cards .phone-card").forEach((btn) => {
+    btn.addEventListener("click", () => setTemplate(btn.dataset.tpl));
   });
 
   async function checkHealth() {
@@ -260,6 +264,23 @@
   dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
   dropzone.addEventListener("drop", (e) => { e.preventDefault(); dropzone.classList.remove("drag"); handleUpload(e.dataTransfer.files?.[0]); });
 
+  function pipelineIndex(job) {
+    const stage = String(job.stage || job.status || "").toLowerCase();
+    if (job.status === "completed" || stage === "completed") return 5;
+    if (stage.includes("render")) return 3;
+    if (stage.includes("scor")) return 2;
+    if (stage.includes("transcri") || stage.includes("translat")) return 1;
+    return 0;
+  }
+
+  function updatePipeline(job) {
+    const idx = pipelineIndex(job);
+    $$("#pipeline-tracker li").forEach((el, i) => {
+      el.classList.toggle("done", i < idx || job.status === "completed");
+      el.classList.toggle("active", i === idx && job.status !== "completed" && job.status !== "failed");
+    });
+  }
+
   function showProgress(job) {
     const card = $("#active-job-card");
     if (job.status === "completed") {
@@ -275,6 +296,7 @@
     $("#job-pct").textContent = `${job.progress || 0}%`;
     $("#job-bar").style.width = `${job.progress || 0}%`;
     $("#job-msg").textContent = job.error ? job.error : job.message || "";
+    updatePipeline(job);
     if ((wasHidden || (job.progress || 0) <= 10) && (job.status === "queued" || job.status === "running")) {
       card.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
@@ -336,14 +358,18 @@
           : job.status === "failed"
             ? `<span class="status-failed">Failed</span>`
             : `${job.progress || 0}%`;
+      const thumb = job.clips?.[0]?.thumb_url || "/static/assets/hero-studio.jpg";
       item.innerHTML = `
-        <div class="job-item-head">
-          <div class="job-item-title">${escapeHtml(job.source_title)}</div>
-          <button class="job-del-btn" type="button" title="Delete">×</button>
-        </div>
-        <div class="job-item-meta mono">
-          <span>${job.video_mode} · ${fmtDur(job.source_duration)}</span>
-          <span>${right}</span>
+        <img class="job-thumb" src="${thumb}" alt="" />
+        <div>
+          <div class="job-item-head">
+            <div class="job-item-title">${escapeHtml(job.source_title)}</div>
+            <button class="job-del-btn" type="button" title="Delete">×</button>
+          </div>
+          <div class="job-item-meta mono">
+            <span>${job.video_mode} · ${fmtDur(job.source_duration)}</span>
+            <span>${right}</span>
+          </div>
         </div>
       `;
       item.querySelector(".job-del-btn").addEventListener("click", async (e) => {
@@ -402,7 +428,7 @@
       card.innerHTML = `
         <div class="clip-media">
           <video src="${clip.video_url}" poster="${clip.thumb_url}" controls preload="metadata" playsinline></video>
-          <span class="score-badge">SCORE ${clip.viral_score}</span>
+          <span class="score-badge ${Number(clip.viral_score) >= 80 ? "hot" : ""}">🔥 ${clip.viral_score}</span>
           <span class="dur-badge">${fmtDur(clip.duration)}</span>
         </div>
         <div class="clip-body">
@@ -706,8 +732,8 @@
         card.querySelectorAll(".btn-clip-vid").forEach((b) => {
           b.addEventListener("click", async () => {
             $$('.nav-tab[data-view="studio"]')[0].click();
-            state.videoMode = b.dataset.mode;
-            state.template = b.dataset.tpl;
+            setVideoMode(b.dataset.mode);
+            setTemplate(b.dataset.tpl);
             await submitJob({ source_type: "url", url: b.dataset.url, title: b.dataset.title });
           });
         });
@@ -764,6 +790,33 @@
     $("#set-openai").value = "";
     $("#settings-modal").classList.add("hidden");
     toast("Settings saved");
+  });
+
+  function featureIssueUrl() {
+    const title = ($("#fr-title").value || "Feature request").trim();
+    const body = ($("#fr-body").value || "").trim();
+    const text = `### Feature request\n\n${body || "Describe the workflow you want."}\n\n---\nSubmitted from OpenSsemble Studio`;
+    return {
+      title,
+      text,
+      url: `https://github.com/juned77/OpenSsemble/issues/new?labels=feature-request&title=${encodeURIComponent(title)}&body=${encodeURIComponent(text)}`,
+    };
+  }
+
+  $("#btn-feature-request").addEventListener("click", () => $("#feature-modal").classList.remove("hidden"));
+  $("#btn-close-feature").addEventListener("click", () => $("#feature-modal").classList.add("hidden"));
+  $("#btn-fr-github").addEventListener("click", () => {
+    const issue = featureIssueUrl();
+    window.open(issue.url, "_blank", "noopener");
+  });
+  $("#btn-fr-copy").addEventListener("click", async () => {
+    const issue = featureIssueUrl();
+    try {
+      await navigator.clipboard.writeText(`${issue.title}\n\n${issue.text}`);
+      toast("Feature request copied");
+    } catch {
+      toast("Copy failed — select the text manually", true);
+    }
   });
 
   checkHealth();
