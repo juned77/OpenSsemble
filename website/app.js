@@ -38,6 +38,24 @@
     toast("Clone command copied");
   });
 
+  const topbar = $(".topbar");
+  const navToggle = $("#nav-toggle");
+  const closeNav = () => {
+    topbar.classList.remove("nav-open");
+    navToggle.setAttribute("aria-expanded", "false");
+    navToggle.textContent = "Menu";
+  };
+  navToggle.addEventListener("click", () => {
+    const open = !topbar.classList.contains("nav-open");
+    topbar.classList.toggle("nav-open", open);
+    navToggle.setAttribute("aria-expanded", String(open));
+    navToggle.textContent = open ? "Close" : "Menu";
+  });
+  $$("#site-nav a, .top-actions a").forEach((link) => link.addEventListener("click", closeNav));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeNav();
+  });
+
   fetch("https://api.github.com/repos/juned77/OpenSsemble")
     .then((r) => r.json())
     .then((d) => {
@@ -124,7 +142,10 @@
     })
     .catch(() => {});
 
-  const openModal = () => $("#feature-modal").classList.remove("hidden");
+  const openModal = () => {
+    closeNav();
+    $("#feature-modal").classList.remove("hidden");
+  };
   const closeModal = () => $("#feature-modal").classList.add("hidden");
   $("#open-feature").addEventListener("click", openModal);
   $("#open-feature-2").addEventListener("click", openModal);

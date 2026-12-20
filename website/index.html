@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>OpenSsemble — Local AI Clip Studio</title>
   <meta name="description" content="Free native Rust studio that turns long videos into Shorts, Reels, and TikToks on your machine. macOS and Windows downloads." />
   <meta property="og:title" content="OpenSsemble — Local AI Clip Studio" />
@@ -27,7 +27,7 @@
       <img src="/assets/app-icon.png" alt="" width="30" height="30" />
       <strong>OpenSsemble</strong>
     </a>
-    <nav>
+    <nav id="site-nav">
       <a href="#features">✨ Features</a>
       <a href="#playground">🎬 Playground</a>
       <a href="#compare">⚖️ Compare</a>
@@ -39,6 +39,7 @@
       <button id="open-feature" class="pill glow" type="button">💡 Feature Request</button>
       <a class="btn" href="#download">Download</a>
     </div>
+    <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
   </header>
 
   <main id="top">
@@ -178,7 +179,7 @@
       </div>
       <div class="doc-pane active" data-pane="mac">
         <div class="doc-downloads">
-          <a class="btn" href="https://github.com/juned77/OpenSsemble/releases/download/v2.0.0/OpenSsemble_2.0.0_aarch64.dmg">Download OpenSsemble_2.0.0_aarch64.dmg</a>
+          <a class="btn" href="https://github.com/juned77/OpenSsemble/releases/download/v2.0.0/OpenSsemble_2.0.0_aarch64.dmg">Download macOS .dmg</a>
         </div>
         <p class="muted">Unsigned build: right-click the app → Open.</p>
         <pre>From source:
@@ -188,8 +189,8 @@ cd OpenSsemble &amp;&amp; ./run.sh</pre>
       </div>
       <div class="doc-pane" data-pane="win">
         <div class="doc-downloads">
-          <a class="btn" href="https://github.com/juned77/OpenSsemble/releases/download/v2.0.0/OpenSsemble_2.0.0_x64-setup.exe">Download OpenSsemble_2.0.0_x64-setup.exe</a>
-          <a class="btn ghost" href="https://github.com/juned77/OpenSsemble/releases/download/v2.0.0/OpenSsemble_2.0.0_x64_en-US.msi">Download OpenSsemble_2.0.0_x64_en-US.msi</a>
+          <a class="btn" href="https://github.com/juned77/OpenSsemble/releases/download/v2.0.0/OpenSsemble_2.0.0_x64-setup.exe">Download Windows .exe</a>
+          <a class="btn ghost" href="https://github.com/juned77/OpenSsemble/releases/download/v2.0.0/OpenSsemble_2.0.0_x64_en-US.msi">Download Windows .msi</a>
         </div>
         <p class="muted">If SmartScreen appears: More info → Run anyway.</p>
         <pre>From source (PowerShell):
