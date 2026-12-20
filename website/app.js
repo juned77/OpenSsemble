@@ -16,21 +16,21 @@
 
   const ua = navigator.userAgent.toLowerCase();
   const primary = $("#primary-download");
+  const exe = $("#exe-link");
   const msi = $("#msi-link");
-  if (ua.includes("mac")) {
-    primary.href = DMG;
-    primary.textContent = "Download for macOS (.dmg)";
-    msi.classList.add("hidden");
-  } else if (ua.includes("win")) {
+  primary.href = DMG;
+  exe.href = EXE;
+  msi.href = MSI;
+  if (ua.includes("win")) {
     primary.href = EXE;
     primary.textContent = "Download for Windows (.exe)";
-    msi.href = MSI;
-    msi.classList.remove("hidden");
+    exe.classList.add("hidden");
+  } else if (ua.includes("mac")) {
+    primary.href = DMG;
+    primary.textContent = "Download for macOS (.dmg)";
   } else {
     primary.href = RELEASE;
     primary.textContent = "View GitHub Releases";
-    msi.href = RELEASE;
-    msi.textContent = "All installers";
   }
 
   $("#copy-clone").addEventListener("click", async () => {
