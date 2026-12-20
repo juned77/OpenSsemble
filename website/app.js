@@ -145,4 +145,28 @@
     await navigator.clipboard.writeText(`${issue.title}\n\n${issue.text}`);
     toast("Feature request copied");
   });
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion) {
+    document.documentElement.classList.add("js-animate");
+    const revealSelector = ".section, .steps article, .bento article, .installer-card, details, .roadmap-grid article";
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("in");
+        io.unobserve(entry.target);
+      });
+    }, { threshold: 0.05, rootMargin: "0px 0px -4% 0px" });
+    const observeReveals = (root = document) => {
+      Array.from(root.querySelectorAll(revealSelector)).forEach((el, i) => {
+        if (el.classList.contains("reveal")) return;
+        el.classList.add("reveal");
+        el.style.setProperty("--reveal-delay", `${Math.min(i % 6, 5) * 55}ms`);
+        io.observe(el);
+      });
+    };
+    observeReveals();
+    const roadmap = $("#roadmap-grid");
+    new MutationObserver(() => observeReveals(roadmap)).observe(roadmap, { childList: true });
+  }
 })();
