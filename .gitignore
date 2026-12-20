@@ -1,16 +1,17 @@
-# Virtual environments & Python cache
-.venv/
-venv/
-env/
-__pycache__/
-*.py[cod]
-*$py.class
+# Rust / Tauri build artifacts
+src-tauri/target/
+src-tauri/gen/
 
-# Runtime media, user uploads, jobs & API settings (never commit!)
+# Staged sidecar binaries (populated by scripts/prepare-sidecars-*)
+src-tauri/resources/bin/*
+!src-tauri/resources/bin/.gitkeep
+
+# Runtime media, user uploads, jobs, models & API settings (never commit!)
 data/*
 !data/.gitkeep
 
-# OS & editor files
+# OS, Node & editor files
+node_modules/
 .DS_Store
 Thumbs.db
 .env

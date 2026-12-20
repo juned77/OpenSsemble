@@ -2,34 +2,19 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+export PATH="$HOME/.cargo/bin:$PATH"
 HOST="${HOST:-127.0.0.1}"
 PORT="${PORT:-8765}"
 
-find_uv() {
-  if command -v uv >/dev/null 2>&1; then
-    command -v uv
-  elif [ -x "$HOME/.local/bin/uv" ]; then
-    echo "$HOME/.local/bin/uv"
-  elif [ -x "$HOME/.cargo/bin/uv" ]; then
-    echo "$HOME/.cargo/bin/uv"
-  else
-    return 1
-  fi
-}
-
-echo "Starting OpenSsemble on http://${HOST}:${PORT}"
-
-if UV_BIN="$(find_uv)"; then
-  if [ ! -d ".venv" ]; then
-    "$UV_BIN" sync
-  fi
-  exec "$UV_BIN" run uvicorn backend.main:app --host "$HOST" --port "$PORT"
-else
-  PYTHON_BIN="$(command -v python3 || command -v python)"
-  if [ ! -d ".venv" ]; then
-    "$PYTHON_BIN" -m venv .venv
-    .venv/bin/pip install --upgrade pip
-    .venv/bin/pip install -r requirements.txt
-  fi
-  exec .venv/bin/uvicorn backend.main:app --host "$HOST" --port "$PORT"
+BIN="src-tauri/target/release/openssemble"
+if [ ! -x "$BIN" ]; then
+  echo "Building OpenSsemble (Rust release)..."
+  cargo build --release --manifest-path src-tauri/Cargo.toml
 fi
+
+if [ "${1:-}" = "--headless" ]; then
+  shift
+  exec "$BIN" --headless --host "$HOST" --port "$PORT" "$@"
+fi
+
+exec "$BIN" --host "$HOST" --port "$PORT" "$@"

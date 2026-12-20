@@ -1,35 +1,44 @@
 # Contributing to OpenSsemble
 
-Thank you for your interest in contributing! OpenSsemble is a local-first, zero-subscription AI video clipping and short-form studio.
+OpenSsemble v2 is a **100% native Rust + Tauri v2** desktop application with a zero-build monochrome minimalist UI — **zero Python required**.
 
 ## Prerequisites
-- **Python** 3.11 – 3.13 (3.12 recommended)
+- **Rust** stable toolchain (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`)
 - **FFmpeg** (`ffmpeg` and `ffprobe` on `PATH`)
-- **Node.js** or **Deno** (recommended for `yt-dlp` YouTube JS challenge solving)
-- **[uv](https://docs.astral.sh/uv/)** (optional, recommended for fast virtualenv management)
+- **whisper.cpp** (`whisper-cli` on `PATH`, e.g. `brew install whisper-cpp`)
+- **Node.js 18+** (for `npx @tauri-apps/cli` packaging and `yt-dlp` YouTube JS challenges)
 
 ## Running Locally
 ```bash
-git clone https://github.com/juned77/OpenSsemble.git
-cd OpenSsemble
+# Desktop window (Tauri v2)
 ./run.sh
+
+# Headless web server mode (http://127.0.0.1:8765)
+./run.sh --headless
 ```
-Open **http://127.0.0.1:8765** in your browser. Interactive API docs live at **http://127.0.0.1:8765/docs**.
 
-## Project Architecture
-- `backend/main.py` — FastAPI routes, job runner, standalone quick tools, and REST API v1
-- `backend/models.py` — Pydantic schemas and JSON persistence under `data/`
-- `backend/ingest.py` — Media probing, `yt-dlp` multi-track URL download (with JS runtime & retry fallback), built-in audio/underlay asset synthesis, and 1-click sample demo video generator
-- `backend/transcribe.py` — Local `faster-whisper` word-level transcription (direct WAV→numpy loading) and `deep-translator` caption translation
-- `backend/curator.py` — Local multimodal viral moment scorer (RMS audio energy + hook opener NLP + pacing + payoff) with optional BYO Gemini / OpenAI / Ollama refinement
-- `backend/tracker.py` — OpenCV smart tracking (Talking face/motion tracking, Sports action tracking, Game corner facecam detection)
-- `backend/captions.py` — High-DPI Pillow RGBA animated word-by-word caption & overlay renderer (zero `libass`/`drawtext` requirement) + SRT/VTT exporters
-- `backend/renderer.py` — FFmpeg filtergraph pipeline (auto-cut silence, dynamic zoom, aspect framing, color filters, B-Roll cutaways, background music, loudness normalization)
-- `backend/automation.py` — YouTube Channel watchlist (RSS + `yt-dlp` flat playlist fallback)
-- `frontend/` — Zero-build dark studio UI (`index.html`, `styles.css`, `app.js`)
+## Building Standalone Mac / Windows Executables
+```bash
+# macOS (.app & .dmg)
+chmod +x scripts/prepare-sidecars-macos.sh
+./scripts/prepare-sidecars-macos.sh
+npx --yes @tauri-apps/cli@^2 build
 
-## Pull Request Guidelines
-1. Keep changes focused and minimal; avoid introducing heavyweight cloud dependencies when a local open-source tool works.
-2. Never commit files inside `data/`, `.venv/`, API keys, or downloaded media.
-3. Verify the **Try 1-Click Sample Talk Video** end-to-end flow and check `/api/health` before opening a PR.
-4. For caption template or rendering changes, inspect a rendered MP4 or thumbnail to confirm alignment, contrast, and zero missing glyphs/tofu boxes.
+# Windows (.exe & .msi) — run in PowerShell
+.\scripts\prepare-sidecars-windows.ps1
+npx --yes @tauri-apps/cli@^2 build
+```
+
+## Architecture
+- `src-tauri/src/main.rs` — CLI (`--headless` / `--port`), embedded Axum server bootstrap, and Tauri v2 window
+- `src-tauri/src/server.rs` — Axum REST API (`/api/*`, `/api/v1/shorts/*`), byte-range `/media/*`, and embedded UI
+- `src-tauri/src/models.rs` — Serde schemas and atomic JSON persistence
+- `src-tauri/src/bins.rs` — Cross-platform binary resolver + auto-downloader (`yt-dlp`, GGML Whisper models)
+- `src-tauri/src/ingest.rs` — `ffprobe`, `yt-dlp` multi-track downloader, built-in music/underlay synth, and spoken demo generator
+- `src-tauri/src/transcribe.rs` — `whisper-cli` runner, word-timestamp JSON parser, and caption translator
+- `src-tauri/src/curator.rs` — Audio RMS energy + hook/pacing/payoff viral scorer + optional BYO LLM refinement
+- `src-tauri/src/tracker.rs` — Pure-Rust FFmpeg raw-RGB speaker/action/facecam tracker
+- `src-tauri/src/captions.rs` — Pure-Rust `image` + `ab_glyph` animated RGBA caption engine (embedded `Montserrat-ExtraBold.ttf`) + SRT/VTT export
+- `src-tauri/src/renderer.rs` — FFmpeg filtergraph builder (`auto_cut`, `auto_zoom`, framing, filters, B-Roll, audio mix, VideoToolbox/x264)
+- `src-tauri/src/automation.rs` — YouTube Channel RSS & `yt-dlp` watchlist
+- `ui/` — Zero-build Monochrome Minimal Studio UI (`index.html`, `styles.css`, `app.js`)

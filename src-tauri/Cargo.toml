@@ -1,0 +1,35 @@
+[package]
+name = "openssemble"
+version = "2.0.0"
+description = "100% Free, Local Native Rust AI Video Clipper & Animated Caption Studio"
+authors = ["Junaid Siddiqui"]
+license = "MIT"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+axum = { version = "0.8", features = ["multipart"] }
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["cors", "fs"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream"] }
+futures-util = "0.3"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+ab_glyph = "0.2"
+hound = "3.5"
+uuid = { version = "1", features = ["v4"] }
+anyhow = "1"
+regex = "1"
+md5 = "0.7"
+dirs = "6"
+quick-xml = "0.37"
+urlencoding = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = "symbols"

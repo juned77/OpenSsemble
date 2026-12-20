@@ -1,35 +1,15 @@
 @echo off
-setlocal enabledelayedexpansion
+setlocal
 cd /d "%~dp0"
 
 if "%HOST%"=="" set "HOST=127.0.0.1"
 if "%PORT%"=="" set "PORT=8765"
 
-echo Starting OpenSsemble on http://%HOST%:%PORT%
-
-where uv >nul 2>nul
-if %ERRORLEVEL%==0 (
-  if not exist ".venv" (
-    uv sync
-    if errorlevel 1 exit /b 1
-  )
-  uv run uvicorn backend.main:app --host %HOST% --port %PORT%
-  exit /b %ERRORLEVEL%
-)
-
-where python >nul 2>nul
-if %ERRORLEVEL%==0 (
-  set "PY=python"
-) else (
-  set "PY=py"
-)
-
-if not exist ".venv" (
-  %PY% -m venv .venv
-  if errorlevel 1 exit /b 1
-  .venv\Scripts\python -m pip install --upgrade pip
-  .venv\Scripts\pip install -r requirements.txt
+set "BIN=src-tauri\target\release\openssemble.exe"
+if not exist "%BIN%" (
+  echo Building OpenSsemble ^(Rust release^)...
+  cargo build --release --manifest-path src-tauri\Cargo.toml
   if errorlevel 1 exit /b 1
 )
 
-.venv\Scripts\uvicorn backend.main:app --host %HOST% --port %PORT%
+"%BIN%" --host %HOST% --port %PORT% %*

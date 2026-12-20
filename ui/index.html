@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenSsemble</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
+          <polygon points="4 2.5 13.5 8 4 13.5 4 2.5"></polygon>
+        </svg>
+      </div>
+      <span class="brand-name">OpenSsemble</span>
+      <span class="tag-mono">RUST</span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Primary">
+      <button class="nav-tab active" data-view="studio">Studio</button>
+      <button class="nav-tab" data-view="tools">Tools</button>
+      <button class="nav-tab" data-view="channels">Automation</button>
+    </nav>
+
+    <div class="topbar-right">
+      <div id="health-indicator" class="health-pill" title="Engine status">
+        <span class="dot"></span>
+        <span class="label mono">Checking</span>
+      </div>
+      <button id="btn-open-settings" class="btn-icon-text" title="Optional AI Settings">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Settings</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- ═══════════════ STUDIO ═══════════════ -->
+    <section id="view-studio" class="view active">
+      <div class="ingest-section">
+        <div class="ingest-head">
+          <h1>Long video to short clips.</h1>
+          <p class="muted">Local whisper.cpp transcription, FFmpeg rendering, smart tracking, and zero watermarks.</p>
+        </div>
+
+        <div class="input-bar">
+          <div class="url-field">
+            <svg class="field-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <input id="url-input" type="url" placeholder="Paste YouTube, Twitch VOD, Kick, Vimeo, or MP4 URL" />
+          </div>
+          <button id="btn-probe-url" class="btn-secondary">Inspect</button>
+          <button id="btn-generate-url" class="btn-primary">Generate Clips</button>
+        </div>
+
+        <!-- Metadata preview -->
+        <div id="url-preview" class="url-preview hidden">
+          <img id="url-thumb" src="" alt="" />
+          <div class="url-meta">
+            <div id="url-title" class="url-title"></div>
+            <div id="url-sub" class="muted mono"></div>
+            <div class="url-controls">
+              <label class="field-inline">Start <input id="tf-start" type="number" min="0" step="1" placeholder="0" /></label>
+              <label class="field-inline">End <input id="tf-end" type="number" min="1" step="1" placeholder="Full" /></label>
+              <label id="audio-track-wrap" class="field-inline hidden">Audio
+                <select id="audio-track-select"><option value="auto">Default</option></select>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="alt-actions">
+          <label id="dropzone" class="ghost-action">
+            <input id="file-input" type="file" accept="video/*" hidden />
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span id="dz-label">Upload video file</span>
+          </label>
+
+          <button id="btn-try-demo" class="ghost-action">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span>Run sample clip</span>
+          </button>
+
+          <div class="alt-spacer"></div>
+
+          <button id="btn-toggle-params" class="ghost-action" type="button">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="18" x2="20" y2="18"></line>
+              <circle cx="9" cy="6" r="2" fill="#09090b"></circle>
+              <circle cx="15" cy="12" r="2" fill="#09090b"></circle>
+              <circle cx="11" cy="18" r="2" fill="#09090b"></circle>
+            </svg>
+            <span>Parameters</span>
+          </button>
+        </div>
+
+        <!-- Compact Parameters Drawer -->
+        <div id="params-bar" class="params-panel">
+          <div class="params-row">
+            <div class="param-group">
+              <span class="param-label">Mode</span>
+              <div class="segmented" id="video-mode-group">
+                <button class="seg active" data-mode="talking">Talking</button>
+                <button class="seg" data-mode="sports">Sports</button>
+                <button class="seg" data-mode="game">Game</button>
+              </div>
+            </div>
+
+            <div class="param-group">
+              <span class="param-label">Length</span>
+              <div class="segmented" id="length-group">
+                <button class="seg" data-length="short">&lt;30s</button>
+                <button class="seg active" data-length="medium">30-60s</button>
+                <button class="seg" data-length="long">60-90s</button>
+                <button class="seg" data-length="original">Full</button>
+              </div>
+            </div>
+
+            <div class="param-group">
+              <span class="param-label">Ratio</span>
+              <select id="cfg-aspect" class="select-compact">
+                <option value="9:16">9:16</option>
+                <option value="1:1">1:1</option>
+                <option value="16:9">16:9</option>
+              </select>
+            </div>
+
+            <div class="param-group">
+              <span class="param-label">Clips</span>
+              <input id="max-clips" class="input-compact mono" type="number" min="1" max="12" value="4" />
+            </div>
+
+            <div class="param-group">
+              <span class="param-label">Model</span>
+              <select id="cfg-whisper" class="select-compact">
+                <option value="tiny">tiny</option>
+                <option value="base" selected>base</option>
+                <option value="small">small</option>
+              </select>
+            </div>
+
+            <div class="param-group">
+              <span class="param-label">Source</span>
+              <select id="cfg-spoken-lang" class="select-compact">
+                <option value="auto">Auto</option>
+                <option value="en">EN</option>
+                <option value="es">ES</option>
+                <option value="fr">FR</option>
+                <option value="de">DE</option>
+                <option value="hi">HI</option>
+                <option value="ar">AR</option>
+                <option value="pt">PT</option>
+                <option value="ja">JA</option>
+                <option value="ko">KO</option>
+                <option value="zh">ZH</option>
+              </select>
+            </div>
+
+            <div class="param-group">
+              <span class="param-label">Translate</span>
+              <select id="cfg-translate-lang" class="select-compact">
+                <option value="">Off</option>
+                <option value="en">EN</option>
+                <option value="es">ES</option>
+                <option value="fr">FR</option>
+                <option value="de">DE</option>
+                <option value="hi">HI</option>
+                <option value="ar">AR</option>
+                <option value="pt">PT</option>
+                <option value="ja">JA</option>
+                <option value="ko">KO</option>
+                <option value="zh-CN">ZH</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="tpl-row" id="template-group">
+            <span class="param-label">Caption Style</span>
+            <button class="tpl-pill active" data-tpl="hormozi">Hormozi</button>
+            <button class="tpl-pill" data-tpl="mrbeast">MrBeast</button>
+            <button class="tpl-pill" data-tpl="karaoke">Karaoke</button>
+            <button class="tpl-pill" data-tpl="box">Box</button>
+            <button class="tpl-pill" data-tpl="letterbox">Letterbox</button>
+            <button class="tpl-pill" data-tpl="neon">Neon</button>
+            <button class="tpl-pill" data-tpl="minimal">Minimal</button>
+          </div>
+
+          <details class="more-opts">
+            <summary>More options</summary>
+            <div class="more-opts-grid">
+              <label class="check-pill"><input id="opt-autocut" type="checkbox" checked /> Auto-cut silence</label>
+              <label class="check-pill"><input id="opt-autozoom" type="checkbox" checked /> Punch-in zoom</label>
+              <label class="check-pill"><input id="opt-emojis" type="checkbox" checked /> Keyword badges</label>
+              <label class="check-pill"><input id="opt-hook" type="checkbox" checked /> Hook banner</label>
+              <label class="field-mini">Framing
+                <select id="opt-crop-mode">
+                  <option value="auto" selected>Smart track</option>
+                  <option value="fill">Center fill</option>
+                  <option value="fit_blur">Fit + blur</option>
+                  <option value="game_split">Game split</option>
+                  <option value="gameplay_underlay">Underlay</option>
+                </select>
+              </label>
+              <label class="field-mini">Filter
+                <select id="opt-filter">
+                  <option value="none">None</option>
+                  <option value="vibrant">Vibrant</option>
+                  <option value="warm">Warm</option>
+                  <option value="contrast">Contrast</option>
+                  <option value="bw">Monochrome</option>
+                </select>
+              </label>
+              <label class="field-mini">Audio bed
+                <select id="opt-music">
+                  <option value="none">None</option>
+                  <option value="lofi_pulse">Lo-fi pulse</option>
+                  <option value="ambient_focus">Ambient</option>
+                </select>
+              </label>
+              <label class="field-mini">CTA label
+                <input id="opt-cta" type="text" placeholder="Optional" />
+              </label>
+              <label class="field-mini">Accent
+                <input id="opt-highlight-color" type="color" value="#FFE600" />
+              </label>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div id="active-job-card" class="progress-bar-card hidden">
+        <div class="progress-top">
+          <div class="progress-meta">
+            <span id="job-stage-badge" class="mono stage-chip">Queued</span>
+            <span id="job-title-label" class="progress-title">Processing</span>
+          </div>
+          <span id="job-pct" class="mono progress-pct">0%</span>
+        </div>
+        <div class="progress-track"><div id="job-bar" class="progress-fill"></div></div>
+        <p id="job-msg" class="muted mono progress-sub">Initializing</p>
+      </div>
+
+      <!-- Workspace Split -->
+      <div class="workspace">
+        <aside class="rail">
+          <div class="rail-head">
+            <span class="param-label">Projects</span>
+            <button id="btn-refresh-jobs" class="icon-btn" title="Refresh">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </button>
+          </div>
+          <div id="jobs-list" class="jobs-list">
+            <p class="empty-note">No projects yet.</p>
+          </div>
+        </aside>
+
+        <section class="content">
+          <div class="content-head">
+            <h2 id="active-project-title">Clips</h2>
+            <span id="active-project-meta" class="muted mono">Select or generate a project</span>
+          </div>
+          <div id="clips-grid" class="clips-grid"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ═══════════════ TOOLS ═══════════════ -->
+    <section id="view-tools" class="view">
+      <div class="view-head">
+        <h2>Quick Tools</h2>
+        <p class="muted">Single-purpose local FFmpeg utilities.</p>
+      </div>
+      <div class="tools-grid">
+        <div class="surface-card">
+          <h3>Trim</h3>
+          <p class="muted">Cut an exact timeframe with clean H.264/AAC export.</p>
+          <form id="form-trim" class="stack-form">
+            <input type="file" name="file" accept="video/*" required />
+            <div class="row-2">
+              <label class="field-mini">Start (s) <input type="number" name="start" value="0" min="0" step="0.5" required /></label>
+              <label class="field-mini">End (s) <input type="number" name="end" value="10" min="0.5" step="0.5" required /></label>
+            </div>
+            <button type="submit" class="btn-primary">Trim video</button>
+          </form>
+          <div id="result-trim" class="tool-result hidden"></div>
+        </div>
+
+        <div class="surface-card">
+          <h3>Crop</h3>
+          <p class="muted">Reframe to 9:16, 1:1, or 16:9 with smart tracking or blur-fit.</p>
+          <form id="form-crop" class="stack-form">
+            <input type="file" name="file" accept="video/*" required />
+            <div class="row-2">
+              <label class="field-mini">Aspect
+                <select name="aspect_ratio">
+                  <option value="9:16">9:16</option>
+                  <option value="1:1">1:1</option>
+                  <option value="16:9">16:9</option>
+                </select>
+              </label>
+              <label class="field-mini">Mode
+                <select name="crop_mode">
+                  <option value="auto">Smart track</option>
+                  <option value="fit_blur">Fit + blur</option>
+                  <option value="fill">Center fill</option>
+                </select>
+              </label>
+            </div>
+            <button type="submit" class="btn-primary">Crop video</button>
+          </form>
+          <div id="result-crop" class="tool-result hidden"></div>
+        </div>
+
+        <div class="surface-card">
+          <h3>Captions</h3>
+          <p class="muted">Transcribe, optionally translate, burn captions, and export SRT/VTT.</p>
+          <form id="form-caption" class="stack-form">
+            <input type="file" name="file" accept="video/*" required />
+            <div class="row-2">
+              <label class="field-mini">Style
+                <select name="template">
+                  <option value="hormozi">Hormozi</option>
+                  <option value="mrbeast">MrBeast</option>
+                  <option value="karaoke">Karaoke</option>
+                  <option value="box">Box</option>
+                  <option value="letterbox">Letterbox</option>
+                  <option value="neon">Neon</option>
+                  <option value="minimal">Minimal</option>
+                </select>
+              </label>
+              <label class="field-mini">Translate
+                <select name="translate_to">
+                  <option value="">Off</option>
+                  <option value="en">EN</option>
+                  <option value="es">ES</option>
+                  <option value="fr">FR</option>
+                  <option value="hi">HI</option>
+                  <option value="ar">AR</option>
+                </select>
+              </label>
+            </div>
+            <div class="row-2">
+              <label class="field-mini">Aspect
+                <select name="aspect_ratio">
+                  <option value="9:16">9:16</option>
+                  <option value="16:9">16:9</option>
+                  <option value="1:1">1:1</option>
+                </select>
+              </label>
+              <label class="field-mini">Accent <input type="color" name="highlight_color" value="#FFE600" /></label>
+            </div>
+            <button type="submit" class="btn-primary">Generate captions</button>
+          </form>
+          <div id="result-caption" class="tool-result hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ AUTOMATION & API ═══════════════ -->
+    <section id="view-channels" class="view">
+      <div class="two-col">
+        <div class="surface-card">
+          <h3>Channel Watchlist</h3>
+          <p class="muted">Track public YouTube channels via RSS and clip new uploads in one click.</p>
+          <form id="form-add-channel" class="stack-form">
+            <input id="ch-url" type="url" placeholder="https://www.youtube.com/@channelname" required />
+            <div class="row-3">
+              <label class="field-mini">Min score <input id="ch-score" type="number" min="0" max="100" value="75" /></label>
+              <label class="field-mini">Mode
+                <select id="ch-mode">
+                  <option value="talking">Talking</option>
+                  <option value="sports">Sports</option>
+                  <option value="game">Game</option>
+                </select>
+              </label>
+              <label class="field-mini">Style
+                <select id="ch-tpl">
+                  <option value="hormozi">Hormozi</option>
+                  <option value="mrbeast">MrBeast</option>
+                  <option value="box">Box</option>
+                  <option value="karaoke">Karaoke</option>
+                </select>
+              </label>
+            </div>
+            <button type="submit" class="btn-primary">Add channel</button>
+          </form>
+          <div id="channels-list" class="channels-list"></div>
+        </div>
+
+        <div class="surface-card">
+          <h3>Local REST API</h3>
+          <p class="muted">Automate OpenSsemble from scripts, n8n, Zapier, or Make with zero fees.</p>
+          <div class="code-panel">
+            <div class="code-head mono">POST /api/v1/shorts/create</div>
+            <pre><code>curl -X POST http://127.0.0.1:8765/api/v1/shorts/create \
+  -H "Content-Type: application/json" \
+  -d '{
+    "source_type": "url",
+    "url": "https://www.youtube.com/watch?v=VIDEO_ID",
+    "video_mode": "talking",
+    "preferred_length": "medium",
+    "max_clips": 5,
+    "style": {
+      "template": "hormozi",
+      "aspect_ratio": "9:16",
+      "auto_cut": true,
+      "auto_zoom": true
+    }
+  }'</code></pre>
+          </div>
+          <div class="code-panel mt-sm">
+            <div class="code-head mono">GET /api/v1/shorts/{requestId}</div>
+            <pre><code>curl http://127.0.0.1:8765/api/v1/shorts/YOUR_REQUEST_ID</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══════════════ CLIP EDITOR MODAL ═══════════════ -->
+  <div id="editor-modal" class="modal hidden">
+    <div class="editor-shell">
+      <div class="editor-bar">
+        <div class="editor-title-wrap">
+          <span class="tag-mono">EDITOR</span>
+          <strong id="ed-clip-title">Edit clip</strong>
+        </div>
+        <div class="editor-actions">
+          <button id="btn-ed-rerender" class="btn-primary">Save &amp; Render</button>
+          <button id="btn-ed-close" class="btn-secondary">Close</button>
+        </div>
+      </div>
+
+      <div class="editor-grid">
+        <div class="ed-pane ed-player">
+          <div class="video-stage">
+            <video id="ed-video" controls playsinline></video>
+          </div>
+          <div class="row-2 mt-sm">
+            <label class="field-mini">Start (s) <input id="ed-start" class="mono" type="number" step="0.1" min="0" /></label>
+            <label class="field-mini">End (s) <input id="ed-end" class="mono" type="number" step="0.1" min="0.5" /></label>
+          </div>
+          <label class="field-mini mt-sm">Hook banner
+            <input id="ed-hook" type="text" placeholder="Top hook text" />
+          </label>
+          <div id="ed-status" class="muted mono mt-sm"></div>
+        </div>
+
+        <div class="ed-pane ed-transcript">
+          <div class="pane-head">
+            <span class="param-label">Transcript</span>
+            <span class="muted small">Click to seek · Double-click to edit · × to cut</span>
+          </div>
+          <div id="ed-words-grid" class="words-grid"></div>
+        </div>
+
+        <div class="ed-pane ed-inspector">
+          <div class="segmented full">
+            <button class="seg ins-tab active" data-ins="style">Style</button>
+            <button class="seg ins-tab" data-ins="layout">Framing</button>
+            <button class="seg ins-tab" data-ins="extras">Audio</button>
+          </div>
+
+          <div class="ins-pane active" data-pane="style">
+            <label class="field-mini">Template
+              <select id="ed-template">
+                <option value="hormozi">Hormozi</option>
+                <option value="mrbeast">MrBeast</option>
+                <option value="karaoke">Karaoke</option>
+                <option value="box">Box</option>
+                <option value="letterbox">Letterbox</option>
+                <option value="neon">Neon</option>
+                <option value="minimal">Minimal</option>
+              </select>
+            </label>
+            <div class="row-2 mt-sm">
+              <label class="field-mini">Primary <input id="ed-primary" type="color" value="#FFFFFF" /></label>
+              <label class="field-mini">Accent <input id="ed-highlight" type="color" value="#FFE600" /></label>
+            </div>
+            <label class="field-mini mt-sm">Position
+              <select id="ed-position">
+                <option value="bottom">Bottom</option>
+                <option value="center">Center</option>
+                <option value="top">Top</option>
+              </select>
+            </label>
+            <label class="field-mini mt-sm"><span>Words / line <span id="ed-wpl-val" class="mono">3</span></span>
+              <input id="ed-wpl" type="range" min="1" max="6" value="3" />
+            </label>
+            <label class="field-mini mt-sm"><span>Scale <span id="ed-scale-val" class="mono">1.0</span>x</span>
+              <input id="ed-scale" type="range" min="0.7" max="1.4" step="0.05" value="1.0" />
+            </label>
+            <label class="check-pill mt-sm"><input id="ed-emojis" type="checkbox" /> Keyword badges</label>
+            <label class="check-pill mt-sm"><input id="ed-show-hook" type="checkbox" /> Hook banner</label>
+          </div>
+
+          <div class="ins-pane" data-pane="layout">
+            <label class="field-mini">Aspect ratio
+              <select id="ed-aspect">
+                <option value="9:16">9:16 Vertical</option>
+                <option value="1:1">1:1 Square</option>
+                <option value="16:9">16:9 Landscape</option>
+              </select>
+            </label>
+            <label class="field-mini mt-sm">Framing
+              <select id="ed-crop">
+                <option value="auto">Smart track</option>
+                <option value="fill">Center fill</option>
+                <option value="fit_blur">Fit + blur</option>
+                <option value="game_split">Game split</option>
+                <option value="gameplay_underlay">Underlay</option>
+              </select>
+            </label>
+            <label class="field-mini mt-sm">Facecam corner
+              <select id="ed-corner">
+                <option value="auto">Auto</option>
+                <option value="top_left">Top left</option>
+                <option value="top_right">Top right</option>
+                <option value="bottom_left">Bottom left</option>
+                <option value="bottom_right">Bottom right</option>
+              </select>
+            </label>
+            <label class="field-mini mt-sm">Color filter
+              <select id="ed-filter">
+                <option value="none">None</option>
+                <option value="vibrant">Vibrant</option>
+                <option value="warm">Warm</option>
+                <option value="contrast">Contrast</option>
+                <option value="bw">Monochrome</option>
+              </select>
+            </label>
+            <label class="check-pill mt-sm"><input id="ed-autocut" type="checkbox" /> Auto-cut silence</label>
+            <label class="check-pill mt-sm"><input id="ed-autozoom" type="checkbox" /> Punch-in zoom</label>
+          </div>
+
+          <div class="ins-pane" data-pane="extras">
+            <label class="field-mini">Audio bed
+              <select id="ed-music">
+                <option value="none">None</option>
+                <option value="lofi_pulse">Lo-fi pulse</option>
+                <option value="ambient_focus">Ambient</option>
+              </select>
+            </label>
+            <label class="field-mini mt-sm"><span>Volume <span id="ed-vol-val" class="mono">12</span>%</span>
+              <input id="ed-vol" type="range" min="0" max="40" value="12" />
+            </label>
+            <label class="field-mini mt-sm">CTA label
+              <input id="ed-cta" type="text" placeholder="Optional" />
+            </label>
+            <label class="field-mini mt-sm">End screen
+              <input id="ed-end-screen" type="text" placeholder="Optional" />
+            </label>
+            <div class="broll-section">
+              <span class="param-label">B-Roll Cutaway</span>
+              <input id="ed-broll-file" type="file" accept="image/*,video/*" />
+              <div class="row-2 mt-sm">
+                <label class="field-mini">Start <input id="ed-broll-start" type="number" step="0.5" value="2" min="0" /></label>
+                <label class="field-mini">End <input id="ed-broll-end" type="number" step="0.5" value="5" min="0.5" /></label>
+              </div>
+              <button id="btn-add-broll" type="button" class="btn-secondary mt-sm">Attach B-Roll</button>
+              <div id="ed-broll-list" class="broll-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SETTINGS MODAL ═══════════════ -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="dialog-card">
+      <div class="rail-head">
+        <h3>AI Curator Settings</h3>
+        <button id="btn-close-settings" class="icon-btn">×</button>
+      </div>
+      <p class="muted">The local scoring engine is free and requires no keys. Optionally attach Gemini, OpenAI, or Ollama to rewrite titles and hashtags.</p>
+      <div class="stack-form mt-sm">
+        <label class="field-mini">Provider
+          <select id="set-provider">
+            <option value="local">Local engine (default)</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="openai">OpenAI gpt-4o-mini</option>
+            <option value="ollama">Local Ollama</option>
+          </select>
+        </label>
+        <label class="field-mini">Gemini key <input id="set-gemini" type="password" placeholder="Optional" /></label>
+        <label class="field-mini">OpenAI key <input id="set-openai" type="password" placeholder="Optional" /></label>
+        <label class="field-mini">Ollama URL <input id="set-ollama-url" type="text" value="http://localhost:11434" /></label>
+        <label class="field-mini">Ollama model <input id="set-ollama-model" type="text" value="llama3.2" /></label>
+        <button id="btn-save-settings" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
