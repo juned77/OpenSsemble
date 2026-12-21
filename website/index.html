@@ -54,8 +54,23 @@
           <span>13 MB Rust Core</span>
         </div>
         <div class="cta-row">
-          <a id="primary-download" class="btn lg" href="https://github.com/juned77/OpenSsemble/releases/tag/v2.0.0">Download</a>
-          <a id="msi-link" class="btn ghost" href="https://github.com/juned77/OpenSsemble/releases/tag/v2.0.0">Windows .msi</a>
+          <a id="primary-download" class="btn lg" href="https://github.com/juned77/OpenSsemble/releases/download/v2.0.0/OpenSsemble_2.0.0_aarch64.dmg">Download for macOS (.dmg)</a>
+          <a id="exe-link" class="btn lg" href="https://github.com/juned77/OpenSsemble/releases/download/v2.0.0/OpenSsemble_2.0.0_x64-setup.exe">Windows .exe</a>
+          <a id="msi-link" class="btn ghost" href="https://github.com/juned77/OpenSsemble/releases/download/v2.0.0/OpenSsemble_2.0.0_x64_en-US.msi">Windows .msi</a>
+        </div>
+        <div class="installer-grid" id="installers">
+          <a class="installer-card" href="https://github.com/juned77/OpenSsemble/releases/download/v2.0.0/OpenSsemble_2.0.0_aarch64.dmg">
+            <strong>macOS Apple Silicon</strong>
+            <span>.dmg installer · 47 MB</span>
+          </a>
+          <a class="installer-card" href="https://github.com/juned77/OpenSsemble/releases/download/v2.0.0/OpenSsemble_2.0.0_x64-setup.exe">
+            <strong>Windows x64 setup</strong>
+            <span>.exe installer · 163 MB</span>
+          </a>
+          <a class="installer-card" href="https://github.com/juned77/OpenSsemble/releases/download/v2.0.0/OpenSsemble_2.0.0_x64_en-US.msi">
+            <strong>Windows x64 MSI</strong>
+            <span>.msi installer · 216 MB</span>
+          </a>
         </div>
         <div class="clone-box">
           <code id="clone-cmd">git clone https://github.com/juned77/OpenSsemble.git</code>
@@ -162,19 +177,22 @@
         <button class="chip" data-tab="api" type="button">REST API</button>
       </div>
       <div class="doc-pane active" data-pane="mac">
-        <pre>Download OpenSsemble_2.0.0_aarch64.dmg from GitHub Releases.
-Unsigned build: right-click the app → Open.
-
-From source:
+        <div class="doc-downloads">
+          <a class="btn" href="https://github.com/juned77/OpenSsemble/releases/download/v2.0.0/OpenSsemble_2.0.0_aarch64.dmg">Download OpenSsemble_2.0.0_aarch64.dmg</a>
+        </div>
+        <p class="muted">Unsigned build: right-click the app → Open.</p>
+        <pre>From source:
 brew install ffmpeg whisper-cpp node
 git clone https://github.com/juned77/OpenSsemble.git
 cd OpenSsemble &amp;&amp; ./run.sh</pre>
       </div>
       <div class="doc-pane" data-pane="win">
-        <pre>Download OpenSsemble_2.0.0_x64-setup.exe or the .msi.
-If SmartScreen appears: More info → Run anyway.
-
-From source (PowerShell):
+        <div class="doc-downloads">
+          <a class="btn" href="https://github.com/juned77/OpenSsemble/releases/download/v2.0.0/OpenSsemble_2.0.0_x64-setup.exe">Download OpenSsemble_2.0.0_x64-setup.exe</a>
+          <a class="btn ghost" href="https://github.com/juned77/OpenSsemble/releases/download/v2.0.0/OpenSsemble_2.0.0_x64_en-US.msi">Download OpenSsemble_2.0.0_x64_en-US.msi</a>
+        </div>
+        <p class="muted">If SmartScreen appears: More info → Run anyway.</p>
+        <pre>From source (PowerShell):
 winget install Git.Git Gyan.FFmpeg OpenJS.NodeJS.LTS Rustlang.Rustup
 git clone https://github.com/juned77/OpenSsemble.git
 cd OpenSsemble

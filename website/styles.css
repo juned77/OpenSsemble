@@ -51,6 +51,18 @@ h1 { font-size: clamp(32px, 5vw, 54px); line-height: 1.05; letter-spacing: -0.04
 .trust { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
 .trust span { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 12px; color: #ddd6fe; }
 .cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.installer-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px;
+}
+.installer-card {
+  display: flex; flex-direction: column; gap: 4px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+}
+.installer-card:hover { border-color: rgba(34, 211, 238, 0.55); }
+.installer-card strong { font-size: 13px; }
+.installer-card span { color: var(--muted); font-size: 11.5px; }
+.doc-downloads { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.doc-pane .muted { margin: 0 0 10px; }
 .clone-box {
   margin-top: 14px; display: flex; gap: 8px; align-items: center;
   background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px;
@@ -139,7 +151,7 @@ footer { text-align: center; color: var(--muted); padding: 28px; }
 footer a { color: var(--cyan); }
 
 @media (max-width: 900px) {
-  .hero, .play-grid, .steps, .bento, .roadmap-grid { grid-template-columns: 1fr; }
+  .hero, .play-grid, .steps, .bento, .roadmap-grid, .installer-grid { grid-template-columns: 1fr; }
   .hero, .section { padding-left: 16px; padding-right: 16px; }
   .topbar { flex-wrap: wrap; padding: 10px 14px; }
   .topbar nav { width: 100%; overflow: auto; }
