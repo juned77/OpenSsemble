@@ -694,10 +694,21 @@
   );
 
   // Settings
+  function showCompatibleSettings() {
+    const localChat = $("#set-provider").value === "openai-local";
+    $("#compatible-settings").hidden = !localChat;
+    for (const field of ["#set-openai", "#set-gemini", "#set-ollama-url", "#set-ollama-model"]) {
+      $(field).closest("label").classList.toggle("hidden", localChat);
+    }
+  }
+  $("#set-provider").addEventListener("change", showCompatibleSettings);
   $("#btn-open-settings").addEventListener("click", async () => {
     try {
       const s = await (await fetch("/api/settings")).json();
       $("#set-provider").value = s.ai_provider || "local";
+      $("#set-compatible-url").value = s.compatible_url || "http://localhost:1234/v1";
+      $("#set-compatible-model").value = s.compatible_model || "";
+      showCompatibleSettings();
       $("#set-ollama-url").value = s.ollama_url || "http://localhost:11434";
       $("#set-ollama-model").value = s.ollama_model || "llama3.2";
       $("#set-gemini").placeholder = s.has_gemini_key ? "Saved (leave blank to keep)" : "Optional";
@@ -707,17 +718,35 @@
   });
   $("#btn-close-settings").addEventListener("click", () => $("#settings-modal").classList.add("hidden"));
   $("#btn-save-settings").addEventListener("click", async () => {
-    await fetch("/api/settings", {
+    const compatible_url = $("#set-compatible-url").value.trim();
+    const compatible_model = $("#set-compatible-model").value.trim();
+    if ($("#set-provider").value === "openai-local") {
+      let url;
+      try { url = new URL(compatible_url); } catch {}
+      if (!url || !["http:", "https:"].includes(url.protocol) ||
+          !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
+          url.username || url.password || /[?#]/.test(compatible_url) || !compatible_model) {
+        toast("Enter a loopback base URL and a model ID");
+        return;
+      }
+    }
+    const response = await fetch("/api/settings", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ai_provider: $("#set-provider").value,
+        compatible_url,
+        compatible_model,
         gemini_api_key: $("#set-gemini").value.trim(),
         openai_api_key: $("#set-openai").value.trim(),
         ollama_url: $("#set-ollama-url").value.trim(),
         ollama_model: $("#set-ollama-model").value.trim(),
       }),
     });
+    if (!response.ok) {
+      toast("Could not save settings");
+      return;
+    }
     $("#set-gemini").value = "";
     $("#set-openai").value = "";
     $("#settings-modal").classList.add("hidden");

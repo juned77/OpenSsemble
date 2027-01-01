@@ -112,6 +112,12 @@ The product website lives in [`website/`](website/) and is a zero-dependency sta
 
 ---
 
+### Use a local model for clip titles
+
+In the desktop app, open **AI Curator Settings** and choose **Local OpenAI-compatible server**. Start a trusted server such as LM Studio on the same computer, enter its base URL (for example, `http://localhost:1234/v1`) and the exact loaded model ID, then save. A server root uses `/v1/chat/completions`. For a custom path, include the API version in the base URL.
+
+This option sends transcript excerpts to a loopback server without an API key. Use a server with non-streaming chat completions. If refinement fails, the local clip titles and scores remain available. Choose **Local engine** to stop sending excerpts. Your Ollama settings remain separate.
+
 ## Local REST API (v1)
 
 ```bash

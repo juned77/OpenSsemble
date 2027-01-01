@@ -407,6 +407,11 @@ async fn run_job_pipeline(job_id: &str, req: JobCreateRequest) -> anyhow::Result
         "openai" => settings.openai_api_key.as_str(),
         _ => "",
     });
+    let (server_url, server_model) = if ai_provider == "openai-local" {
+        (&settings.compatible_url, &settings.compatible_model)
+    } else {
+        (&settings.ollama_url, &settings.ollama_model)
+    };
     let curated = curate_clips(
         &words,
         &wav_path,
@@ -415,8 +420,8 @@ async fn run_job_pipeline(job_id: &str, req: JobCreateRequest) -> anyhow::Result
         req.max_clips.clamp(1, 12),
         ai_provider,
         ai_key,
-        &settings.ollama_url,
-        &settings.ollama_model,
+        server_url,
+        server_model,
     )
     .await;
 
@@ -730,7 +735,9 @@ async fn api_get_settings() -> Json<Value> {
         "has_gemini_key": !s.gemini_api_key.is_empty(),
         "has_openai_key": !s.openai_api_key.is_empty(),
         "ollama_url": s.ollama_url,
-        "ollama_model": s.ollama_model
+        "ollama_model": s.ollama_model,
+        "compatible_url": s.compatible_url,
+        "compatible_model": s.compatible_model
     }))
 }
 
@@ -738,6 +745,8 @@ async fn api_save_settings(Json(payload): Json<AppSettings>) -> Json<Value> {
     let existing = load_settings();
     let merged = AppSettings {
         ai_provider: payload.ai_provider,
+        compatible_url: payload.compatible_url,
+        compatible_model: payload.compatible_model,
         gemini_api_key: if payload.gemini_api_key.is_empty() { existing.gemini_api_key } else { payload.gemini_api_key },
         openai_api_key: if payload.openai_api_key.is_empty() { existing.openai_api_key } else { payload.openai_api_key },
         ollama_url: if payload.ollama_url.is_empty() { existing.ollama_url } else { payload.ollama_url },

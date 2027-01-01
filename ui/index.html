@@ -593,7 +593,7 @@
         <h3>AI Curator Settings</h3>
         <button id="btn-close-settings" class="icon-btn">×</button>
       </div>
-      <p class="muted">The local scoring engine is free and requires no keys. Optionally attach Gemini, OpenAI, or Ollama to rewrite titles and hashtags.</p>
+      <p class="muted">The local scoring engine is free and requires no keys. Optionally attach Gemini, OpenAI, Ollama, or a local chat server to rewrite titles and hashtags.</p>
       <div class="stack-form mt-sm">
         <label class="field-mini">Provider
           <select id="set-provider">
@@ -601,8 +601,14 @@
             <option value="gemini">Google Gemini</option>
             <option value="openai">OpenAI gpt-4o-mini</option>
             <option value="ollama">Local Ollama</option>
+            <option value="openai-local">Local OpenAI-compatible server</option>
           </select>
         </label>
+        <div id="compatible-settings" hidden>
+          <p class="muted">Use a trusted server on this computer. It receives transcript excerpts without a key.</p>
+          <label class="field-mini">Base URL <input id="set-compatible-url" type="url" placeholder="http://localhost:1234/v1" /></label>
+          <label class="field-mini">Model ID <input id="set-compatible-model" type="text" placeholder="Exact ID from the server" /></label>
+        </div>
         <label class="field-mini">Gemini key <input id="set-gemini" type="password" placeholder="Optional" /></label>
         <label class="field-mini">OpenAI key <input id="set-openai" type="password" placeholder="Optional" /></label>
         <label class="field-mini">Ollama URL <input id="set-ollama-url" type="text" value="http://localhost:11434" /></label>

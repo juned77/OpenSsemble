@@ -393,6 +393,8 @@ pub struct AppSettings {
     pub openai_api_key: String,
     pub ollama_url: String,
     pub ollama_model: String,
+    pub compatible_url: String,
+    pub compatible_model: String,
 }
 
 impl Default for AppSettings {
@@ -403,6 +405,8 @@ impl Default for AppSettings {
             openai_api_key: String::new(),
             ollama_url: "http://localhost:11434".into(),
             ollama_model: "llama3.2".into(),
+            compatible_url: "http://localhost:1234/v1".into(),
+            compatible_model: String::new(),
         }
     }
 }

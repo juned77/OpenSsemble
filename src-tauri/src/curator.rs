@@ -264,13 +264,29 @@ fn target_bounds(duration: f64, preferred_length: &str) -> (f64, f64, f64) {
     (min_d, ideal_d, max_d)
 }
 
+fn local_chat_url(base: &str) -> Option<reqwest::Url> {
+    let mut url = reqwest::Url::parse(base.trim()).ok()?;
+    if !matches!(url.scheme(), "http" | "https")
+        || !matches!(url.host_str()?, "localhost" | "127.0.0.1" | "[::1]")
+        || !url.username().is_empty() || url.password().is_some()
+        || url.query().is_some() || url.fragment().is_some()
+    {
+        return None;
+    }
+    if url.path() == "/" {
+        url.set_path("/v1");
+    }
+    url.path_segments_mut().ok()?.pop_if_empty().extend(["chat", "completions"]);
+    Some(url)
+}
+
 async fn try_llm_refine(
     summary: &str,
     clips: &mut [CuratedClip],
     provider: &str,
     api_key: &str,
-    ollama_url: &str,
-    ollama_model: &str,
+    server_url: &str,
+    server_model: &str,
 ) {
     if provider == "local" || clips.is_empty() {
         return;
@@ -287,10 +303,11 @@ async fn try_llm_refine(
         serde_json::to_string(&clip_payload).unwrap_or_default()
     );
 
-    let client = match reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(20))
-        .build()
-    {
+    let mut builder = reqwest::Client::builder().timeout(std::time::Duration::from_secs(20));
+    if provider == "openai-local" {
+        builder = builder.no_proxy().redirect(reqwest::redirect::Policy::none());
+    }
+    let client = match builder.build() {
         Ok(c) => c,
         Err(_) => return,
     };
@@ -318,17 +335,26 @@ async fn try_llm_refine(
                 _ => return,
             }
         }
-        "openai" if !api_key.is_empty() => {
-            let resp = client
-                .post("https://api.openai.com/v1/chat/completions")
-                .bearer_auth(api_key)
-                .json(&json!({
-                    "model": "gpt-4o-mini",
-                    "messages": [{"role": "user", "content": prompt}],
-                    "response_format": {"type": "json_object"}
-                }))
-                .send()
-                .await;
+        "openai" | "openai-local" => {
+            let (request, model) = if provider == "openai-local" {
+                let Some(url) = local_chat_url(server_url) else { return };
+                if server_model.trim().is_empty() {
+                    return;
+                }
+                (client.post(url), server_model.trim())
+            } else if !api_key.is_empty() {
+                (client.post("https://api.openai.com/v1/chat/completions").bearer_auth(api_key), "gpt-4o-mini")
+            } else {
+                return;
+            };
+            let mut body = json!({
+                "model": model,
+                "messages": [{"role": "user", "content": prompt}]
+            });
+            if provider == "openai" {
+                body["response_format"] = json!({"type": "json_object"});
+            }
+            let resp = request.json(&body).send().await;
             match resp {
                 Ok(r) if r.status().is_success() => r
                     .json::<Value>()
@@ -340,11 +366,11 @@ async fn try_llm_refine(
             }
         }
         "ollama" => {
-            let url = format!("{}/api/generate", ollama_url.trim_end_matches('/'));
+            let url = format!("{}/api/generate", server_url.trim_end_matches('/'));
             let resp = client
                 .post(url)
                 .json(&json!({
-                    "model": ollama_model,
+                    "model": server_model,
                     "prompt": prompt,
                     "stream": false,
                     "format": "json"
@@ -414,8 +440,8 @@ pub async fn curate_clips(
     max_clips: usize,
     ai_provider: &str,
     ai_api_key: &str,
-    ollama_url: &str,
-    ollama_model: &str,
+    server_url: &str,
+    server_model: &str,
 ) -> Vec<CuratedClip> {
     let rms = compute_rms_curve(wav_path, 0.25);
 
@@ -591,8 +617,128 @@ pub async fn curate_clips(
             .map(|w| w.display_word.as_str())
             .collect::<Vec<_>>()
             .join(" ");
-        try_llm_refine(&summary, &mut clips, ai_provider, ai_api_key, ollama_url, ollama_model).await;
+        try_llm_refine(&summary, &mut clips, ai_provider, ai_api_key, server_url, server_model).await;
     }
 
     clips
+}
+
+#[cfg(test)]
+mod local_server_tests {
+    use super::*;
+    use crate::models::AppSettings;
+    use axum::{
+        http::{HeaderMap, StatusCode},
+        routing::post,
+        Json, Router,
+    };
+    use std::sync::{
+        atomic::{AtomicUsize, Ordering},
+        Arc,
+    };
+
+    #[test]
+    fn old_settings_preserve_ollama_and_leave_the_new_model_unset() {
+        let settings: AppSettings =
+            serde_json::from_value(json!({"ai_provider":"ollama","ollama_model":"legacy"}))
+                .unwrap();
+        assert_eq!(settings.ai_provider, "ollama");
+        assert_eq!(settings.ollama_model, "legacy");
+        assert!(settings.compatible_model.is_empty());
+        assert_eq!(AppSettings::default().ai_provider, "local");
+    }
+
+    #[test]
+    fn normalize_local_chat_paths_only() {
+        for raw in ["http://localhost:1234", "http://localhost:1234/v1/"] {
+            assert_eq!(
+                local_chat_url(raw).unwrap().as_str(),
+                "http://localhost:1234/v1/chat/completions"
+            );
+        }
+        assert_eq!(
+            local_chat_url("http://[::1]/api/v1").unwrap().path(),
+            "/api/v1/chat/completions"
+        );
+        for raw in [
+            "https://example.org",
+            "http://user@localhost",
+            "http://localhost?key=x",
+            "file:///video",
+            "http://localhost/#hash",
+        ] {
+            assert!(local_chat_url(raw).is_none());
+        }
+    }
+
+    #[tokio::test]
+    async fn metadata_only_and_no_cloud_key_or_retry() {
+        let count = Arc::new(AtomicUsize::new(0));
+        let calls = count.clone();
+        let api = Router::new().route(
+            "/v1/chat/completions",
+            post(
+                move |headers: HeaderMap, Json(body): Json<Value>| async move {
+                    calls.fetch_add(1, Ordering::SeqCst);
+                    assert!(!headers.contains_key("authorization"));
+                    assert!(body["messages"][0]["content"]
+                        .as_str()
+                        .unwrap()
+                        .contains("Bonjour 🌍"));
+                    assert!(body.get("response_format").is_none());
+                    let answer = match body["model"].as_str() {
+                        Some("local/demo") => r#"[{"index":1,"title":"New title","start":99}]"#,
+                        Some("invalid") => "not JSON",
+                        _ => return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({}))),
+                    };
+                    (
+                        StatusCode::OK,
+                        Json(json!({"choices":[{"message":{"content":answer}}]})),
+                    )
+                },
+            ),
+        );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/v1/", listener.local_addr().unwrap());
+        let task = tokio::spawn(async move { axum::serve(listener, api).await.unwrap() });
+        for model in ["local/demo", "invalid", "unavailable", ""] {
+            let mut clips = [CuratedClip {
+                clip_id: "clip".into(),
+                index: 1,
+                title: "Local".into(),
+                text: "Bonjour 🌍".into(),
+                start: 3.0,
+                end: 14.0,
+                viral_score: 42,
+                words: vec![],
+                hashtags: vec![],
+                score_breakdown: HashMap::new(),
+                hook_text: String::new(),
+                description: String::new(),
+            }];
+            try_llm_refine(
+                "summary",
+                &mut clips,
+                "openai-local",
+                "other-provider",
+                &url,
+                model,
+            )
+            .await;
+            assert_eq!(
+                clips[0].title,
+                if model == "local/demo" {
+                    "New title"
+                } else {
+                    "Local"
+                }
+            );
+            assert_eq!(
+                (clips[0].start, clips[0].end, clips[0].viral_score),
+                (3.0, 14.0, 42)
+            );
+        }
+        task.abort();
+        assert_eq!(count.load(Ordering::SeqCst), 3);
+    }
 }
